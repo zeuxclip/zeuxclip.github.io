@@ -309,9 +309,10 @@
 
       /* Clips automáticos */
       .auto-actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
-      .sugg-grid { display: grid; gap: .8rem; margin-top: 1rem; }
-      @media (min-width: 40rem) { .sugg-grid { grid-template-columns: 1fr 1fr; } }
-      @media (min-width: 62rem) { .sugg-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      /* Las tarjetas viven en la columna lateral de herramientas (~430 px):
+         siempre UNA sola columna, a todo el ancho disponible. Con 2 o 3
+         columnas las tarjetas quedaban de ~130 px y los botones se truncaban. */
+      .sugg-grid { display: grid; gap: .8rem; margin-top: 1rem; grid-template-columns: 1fr; }
       .sugg {
         border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg);
         display: flex; flex-direction: column;
