@@ -320,9 +320,17 @@
       .sugg-body { padding: .75rem .85rem .85rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
       .sugg-time { font-family: var(--font-head); font-weight: 800; font-variant-numeric: tabular-nums; }
       .sugg-why { color: var(--ink-soft); font-size: .9rem; flex: 1; }
-      .sugg-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .45rem; }
+      .sugg-grid > *, .sugg-body { min-width: 0; }
+      .sugg-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .45rem; width: 100%; box-sizing: border-box; }
       .sugg-btns .btn-accent, .sugg-btns .btn-ghost {
-        flex: 1 1 0; min-width: 0; padding: .55rem .35rem; font-size: .92rem; white-space: normal;
+        min-width: 0; padding: .55rem .35rem; font-size: .92rem; white-space: normal;
+      }
+      /* Móvil: «Con subtítulos» a todo ancho y los otros dos debajo, para que
+         ningún botón se corte ni su texto se trunque. */
+      .sugg-btns .btn-accent { flex: 1 1 100%; }
+      .sugg-btns .btn-ghost { flex: 1 1 0; }
+      @media (min-width: 40rem) {
+        .sugg-btns .btn-accent { flex: 1 1 0; }
       }
       .empty-note { color: var(--ink-faint); font-size: .95rem; margin: .8rem 0 0; }
 
