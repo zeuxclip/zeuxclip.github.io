@@ -320,9 +320,10 @@
       .sugg-body { padding: .75rem .85rem .85rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
       .sugg-time { font-family: var(--font-head); font-weight: 800; font-variant-numeric: tabular-nums; }
       .sugg-why { color: var(--ink-soft); font-size: .9rem; flex: 1; }
-      .sugg-btns { display: flex; gap: .5rem; margin-top: .45rem; }
-      .sugg-btns .btn-accent { flex: 1; padding: .55rem .5rem; }
-      .sugg-btns .btn-ghost { padding: .55rem .8rem; }
+      .sugg-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .45rem; }
+      .sugg-btns .btn-accent, .sugg-btns .btn-ghost {
+        flex: 1 1 0; min-width: 0; padding: .55rem .35rem; font-size: .92rem; white-space: normal;
+      }
       .empty-note { color: var(--ink-faint); font-size: .95rem; margin: .8rem 0 0; }
 
       /* Subtítulos */
@@ -1648,12 +1649,37 @@
         tv.addEventListener("loadedmetadata", function h() { tv.removeEventListener("loadedmetadata", h); next(); });
         if (tv.readyState >= 1) next();
       }
+      /* Miniaturas de sugerencias: cola secuencial sobre #thumbVideo.
+         Una sola captura a la vez: en paralelo, las peticiones se pisan
+         (todas comparten tv.onseeked) y casi todas quedan vacías. */
+      var thumbQueue = [];
+      var thumbBusy = false;
       function thumbAt(time, cb) {
+        thumbQueue.push({ time: time, cb: cb });
+        thumbNext();
+      }
+      function thumbNext() {
+        if (thumbBusy) return;
+        var job = thumbQueue.shift();
+        if (!job) return;
+        thumbBusy = true;
+        thumbCapture(job.time, function (url) {
+          thumbBusy = false;
+          job.cb(url);
+          thumbNext();
+        });
+      }
+      function thumbCapture(time, cb) {
         var tv = $("thumbVideo");
         var src = player.currentSrc || player.src;
         if (!src) { cb(null); return; }
         var done = false;
-        function finish(url) { if (!done) { done = true; tv.onseeked = null; cb(url); } }
+        function finish(url) {
+          if (done) return;
+          done = true;
+          tv.onseeked = null;
+          cb(url);
+        }
         tv.onseeked = function () {
           try {
             var c = $("thumbCanvas"), ctx = c.getContext("2d");
@@ -1662,8 +1688,12 @@
           } catch (e) { finish(null); }
         };
         tv.onerror = function () { finish(null); };
-        if (tv.src !== src) { tv.src = src; tv.addEventListener("loadedmetadata", function h() { tv.removeEventListener("loadedmetadata", h); tv.currentTime = time; }); }
-        else tv.currentTime = time;
+        if (tv.src !== src) {
+          tv.src = src;
+          tv.addEventListener("loadedmetadata", function h() { tv.removeEventListener("loadedmetadata", h); try { tv.currentTime = time; } catch (e) { finish(null); } });
+        } else {
+          try { tv.currentTime = time; } catch (e) { finish(null); }
+        }
         setTimeout(function () { finish(null); }, 4000);
       }
 
@@ -1763,6 +1793,19 @@
         });
       });
 
+      /* Vista previa del momento elegido: lleva el reproductor a ese instante,
+         lo pone en pantalla y lo reproduce, para que el usuario VEA el momento
+         que va a generar (también mientras se generan los subtítulos). */
+      function cuePreview(t) {
+        try { player.currentTime = t; } catch (e) {}
+        try { updateOverlay(); } catch (e) {}
+        try { $("stageBox").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        try {
+          var p = player.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+
       function renderSuggestions(list) {
         var grid = $("suggGrid");
         grid.innerHTML = "";
@@ -1772,8 +1815,12 @@
           card.className = "sugg";
           var img = document.createElement("img");
           img.alt = "Miniatura del momento " + fmt(sg.start);
+          img.style.visibility = "hidden";
           card.appendChild(img);
-          thumbAt(sg.start + 1, function (url) { if (url) img.src = url; });
+          thumbAt(sg.start + 1, function (url) {
+            if (url) { img.src = url; img.style.visibility = "visible"; }
+            else img.style.display = "none";
+          });
           var body = document.createElement("div");
           body.className = "sugg-body";
           var time = document.createElement("div");
@@ -1784,9 +1831,6 @@
           why.textContent = sg.why;
           var btns = document.createElement("div");
           btns.className = "sugg-btns";
-          var scrollToGen = function () {
-            window.scrollTo({ top: $("h-gen").getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" });
-          };
           var withSubs = document.createElement("button");
           withSubs.type = "button";
           withSubs.className = "btn-accent";
@@ -1794,11 +1838,12 @@
           withSubs.addEventListener("click", function () {
             setRange(sg.start, sg.end);
             setSubs(true);
+            cuePreview(sg.start);
             if (S.jobId) {
               var covered = !!(S.autoCues && S.autoRange && Math.abs(S.autoRange.start - sg.start) < 0.6 && Math.abs(S.autoRange.end - sg.end) < 0.6);
               if (covered) {
                 buildCues(false);
-                scrollToGen();
+                cuePreview(sg.start);
                 generateClip();
                 return;
               }
@@ -1819,14 +1864,14 @@
                 showMsg($("autoError"), "");
                 zxApplyTranscribe(j, sg.start, sg.end);
                 buildCues(false);
-                scrollToGen();
+                cuePreview(sg.start);
                 generateClip();
               });
               return;
             }
             if (($("transcript").value || "").trim()) {
               buildCues(false);
-              scrollToGen();
+              cuePreview(sg.start);
               generateClip();
             } else {
               showMsg($("autoError"), "Para este clip con subtítulos, primero escribe o dicta el texto en el Paso 3; o créalo «Sin subtítulos».", "err");
@@ -1839,7 +1884,7 @@
           noSubs.addEventListener("click", function () {
             setRange(sg.start, sg.end);
             S.genSubsOff = true;
-            scrollToGen();
+            cuePreview(sg.start);
             generateClip();
           });
           var drop = document.createElement("button");
