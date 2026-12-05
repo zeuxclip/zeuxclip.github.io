@@ -1,0 +1,2547 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Zeux Clip Web</title>
+    <link rel="icon" type="image/webp" href="logo-zeux.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=Archivo+Black&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Space+Mono:wght@700&family=Montserrat:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=Poppins:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&family=Bebas+Neue&family=Anton&family=Rubik:ital,wght@0,700;0,800;1,700;1,800&family=Pacifico&family=Dancing+Script:wght@600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      img, video, canvas, svg { max-width: 100%; }
+      :root {
+        --bg: #f2f2f0;
+        --bg-raise: #ffffff;
+        --bg-sink: #e8e8e4;
+        --ink: #17181c;
+        --ink-soft: #4c4f57;
+        --ink-faint: #83878f;
+        --line: #d9d9d3;
+        --accent: #e8a400;
+        --accent-strong: #c78f00;
+        --accent-ink: #1a1400;
+        --stage: #101014;
+        --stage-ink: #f4f4f2;
+        --danger: #d63a2f;
+        --ok: #1e8e4f;
+        --radius: 14px;
+        --font-head: "Sora", system-ui, sans-serif;
+        --font-body: "Manrope", system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e0e11;
+          --bg-raise: #17171c;
+          --bg-sink: #1e1e24;
+          --ink: #f2f2ef;
+          --ink-soft: #b9bbc2;
+          --ink-faint: #7e8189;
+          --line: #2b2b33;
+          --accent: #fed866;
+          --accent-strong: #fed866;
+          --accent-ink: #1a1400;
+          --stage: #08080a;
+        }
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3 { font-family: var(--font-head); margin: 0; }
+      button { font-family: inherit; cursor: pointer; }
+      input, select, textarea { font-family: inherit; font-size: 1rem; color: var(--ink); }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+      /* ---------- Puerta de acceso ---------- */
+      .gate {
+        min-height: 100dvh;
+        display: flex; align-items: center; justify-content: center;
+        padding: 1.25rem;
+        background:
+          radial-gradient(60rem 30rem at 85% -10%, rgba(232,164,0,.20), transparent 60%),
+          var(--bg);
+      }
+      .gate-card {
+        width: 100%; max-width: 26rem;
+        background: var(--bg-raise);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 2rem 1.75rem 1.75rem;
+        box-shadow: 0 24px 60px rgba(10,10,20,.18);
+        text-align: center;
+      }
+      .gate-mark {
+        width: 64px; height: 64px; margin: 0 auto 1rem;
+        border-radius: 18px;
+        background: var(--stage);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .gate-mark svg { display: block; }
+      .gate-card h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -.02em; }
+      .gate-card h1 .zx { color: var(--accent-strong); }
+      .gate-sub { color: var(--ink-soft); margin: .5rem 0 0; font-size: .98rem; }
+      .gate-form { margin-top: 1.5rem; text-align: left; }
+      .gate-form label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .45rem; }
+      .gate-row { display: flex; gap: .6rem; }
+      .gate-row input {
+        flex: 1; min-width: 0;
+        padding: .65rem .9rem;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        font-weight: 700;
+      }
+      .gate-row input::placeholder { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink-faint); }
+      .btn-accent {
+        background: var(--accent); color: var(--accent-ink);
+        border: none; border-radius: 10px;
+        font-weight: 800; padding: .65rem 1.3rem;
+        transition: transform .08s ease, filter .15s ease;
+      }
+      .btn-accent:hover { filter: brightness(1.06); }
+      .btn-accent:active { transform: scale(.97); }
+      .gate-error {
+        display: none; margin-top: .8rem;
+        color: var(--danger); font-weight: 700; font-size: .92rem; text-align: left;
+      }
+      .gate-error.show { display: block; }
+      .gate-note { margin-top: 1.4rem; font-size: .85rem; color: var(--ink-faint); }
+      @keyframes shake { 10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(2px)} 30%,50%,70%{transform:translateX(-4px)} 40%,60%{transform:translateX(4px)} }
+      .shake { animation: shake .5s ease both; }
+      @media (prefers-reduced-motion: reduce) { .shake { animation: none; } html { scroll-behavior: auto; } }
+
+      /* ---------- Herramienta ---------- */
+      .tool { display: none; }
+      .tool.open { display: block; }
+      .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem 4rem; }
+      .topbar {
+        display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+        padding: 1.1rem 0 .4rem;
+      }
+      .brand { display: flex; align-items: center; gap: .65rem; }
+      .brand-mark { width: 40px; height: 40px; border-radius: 11px; background: var(--stage); display: flex; align-items: center; justify-content: center; flex: none; }
+      .brand-name { font-family: var(--font-head); font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; }
+      .brand-name .zx { color: var(--accent-strong); }
+      .brand-tag { color: var(--ink-faint); font-size: .85rem; font-weight: 600; }
+      .topbar .spacer { flex: 1; }
+      .lock-btn {
+        background: none; border: 1.5px solid var(--line); color: var(--ink-soft);
+        border-radius: 999px; padding: .4rem .95rem; font-weight: 700; font-size: .88rem;
+        min-height: 2.25rem;
+      }
+      .lock-btn:hover { border-color: var(--ink-faint); color: var(--ink); }
+
+      .step { margin-top: 1.6rem; }
+      .step-head { display: flex; align-items: baseline; gap: .7rem; margin-bottom: .8rem; flex-wrap: wrap; }
+      .step-num {
+        font-family: var(--font-head); font-weight: 800; font-size: .8rem;
+        background: var(--stage); color: var(--stage-ink);
+        border-radius: 999px; padding: .22rem .6rem; letter-spacing: .04em;
+      }
+      .step-head h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; }
+      .step-head p { margin: 0; color: var(--ink-soft); font-size: .92rem; width: 100%; }
+      @media (min-width: 40rem) { .step-head p { width: auto; flex: 1; text-align: right; } }
+
+      .panel {
+        background: var(--bg-raise);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.1rem;
+      }
+
+      /* Tabs de fuente */
+      .tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+      .tab {
+        border: 1.5px solid var(--line); background: var(--bg);
+        border-radius: 999px; padding: .5rem 1.05rem;
+        font-weight: 700; font-size: .95rem; color: var(--ink-soft);
+        display: inline-flex; align-items: center; gap: .45rem;
+      }
+      .tab[aria-selected="true"] { background: var(--stage); color: var(--stage-ink); border-color: var(--stage); }
+      .tab .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); display: inline-block; }
+      .tabpane { display: none; }
+      .tabpane.active { display: block; }
+      .dropzone {
+        border: 2px dashed var(--line); border-radius: 12px;
+        padding: 1.6rem 1rem; text-align: center; color: var(--ink-soft);
+        transition: border-color .15s ease, background .15s ease;
+      }
+      .dropzone.drag { border-color: var(--accent); background: rgba(232,164,0,.08); }
+      .dropzone strong { color: var(--ink); display: block; font-size: 1.02rem; margin-bottom: .2rem; }
+      .dropzone .pick { margin-top: .8rem; }
+      .url-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+      .url-row input {
+        flex: 1 1 16rem; min-width: 0;
+        padding: .6rem .9rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg);
+      }
+      .btn-dark {
+        background: var(--stage); color: var(--stage-ink);
+        border: none; border-radius: 10px; font-weight: 800; padding: .6rem 1.25rem;
+      }
+      .btn-dark:disabled { opacity: .45; cursor: wait; }
+      .btn-ghost {
+        background: var(--bg); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 10px; font-weight: 700; padding: .55rem 1rem;
+      }
+      .btn-ghost:hover { border-color: var(--ink-faint); }
+      .btn-ghost:disabled { opacity: .45; cursor: not-allowed; }
+      .hint { font-size: .88rem; color: var(--ink-faint); margin: .6rem 0 0; }
+      .src-status { display: none; margin-top: 1rem; }
+      .src-status.show { display: block; }
+      .src-meta { display: none; margin-top: 1rem; align-items: center; gap: .9rem; }
+      .src-meta.show { display: flex; }
+      .src-meta img { width: 7.5rem; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: var(--stage); flex: none; }
+      .src-meta .t { font-weight: 800; font-size: .98rem; overflow-wrap: anywhere; }
+      .src-meta .d { color: var(--ink-soft); font-size: .9rem; }
+
+      /* Barra de progreso */
+      .progress { margin-top: .4rem; }
+      .progress-top { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; margin-bottom: .35rem; }
+      .progress-top .lbl { font-weight: 700; color: var(--ink-soft); }
+      .progress-top .pct { font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; }
+      .bar { height: 10px; border-radius: 999px; background: var(--bg-sink); overflow: hidden; }
+      .bar > i { display: block; height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+      .bar.live > i { background: var(--danger); }
+
+      /* Escenario / reproductor */
+      .stage-grid { display: grid; gap: 1rem; }
+      @media (min-width: 56rem) { .stage-grid { grid-template-columns: 1.5fr 1fr; align-items: start; } }
+      .stage {
+        background: var(--stage); border-radius: var(--radius);
+        padding: .8rem; position: relative;
+      }
+      .stage-box { position: relative; border-radius: 9px; overflow: hidden; background: #000; }
+      .stage-box.vertical { max-width: 21rem; margin: 0 auto; }
+      .stage-box video { display: block; width: 100%; max-height: 62vh; background: #000; }
+      .stage-box.vertical video { aspect-ratio: 9/16; object-fit: contain; max-height: 66vh; }
+      .stage-empty {
+        aspect-ratio: 16/10; display: flex; flex-direction: column; gap: .5rem;
+        align-items: center; justify-content: center; color: #9a9aa2; text-align: center; padding: 1rem;
+      }
+      .stage-empty strong { color: #e8e8e4; font-family: var(--font-head); }
+      .sub-overlay {
+        position: absolute; left: 6%; right: 6%;
+        text-align: center; pointer-events: none;
+        font-weight: 800; line-height: 1.25; z-index: 3;
+        overflow-wrap: break-word;
+      }
+      .sub-overlay.pos-bottom { bottom: 7%; }
+      .sub-overlay.pos-center { top: 50%; transform: translateY(-50%); }
+      .sub-overlay.pos-top { top: 6%; }
+      .live-badge {
+        position: absolute; top: .6rem; left: .6rem; z-index: 4;
+        background: var(--danger); color: #fff; font-weight: 800; font-size: .78rem;
+        padding: .25rem .6rem; border-radius: 999px; letter-spacing: .06em; display: none;
+      }
+      .live-badge.show { display: block; }
+      .stage-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+      .seg { display: inline-flex; background: var(--bg-sink); border-radius: 999px; padding: 3px; gap: 2px; }
+      .seg button {
+        border: none; background: transparent; border-radius: 999px;
+        padding: .4rem .9rem; font-weight: 700; font-size: .9rem; color: var(--ink-soft); min-height: 2.25rem;
+      }
+      .seg button[aria-pressed="true"] { background: var(--bg-raise); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+
+      /* Línea de tiempo */
+      .filmstrip { display: flex; gap: 4px; margin: 1rem 0 .4rem; }
+      .filmstrip img { flex: 1 1 0; min-width: 0; aspect-ratio: 16/9; object-fit: cover; border-radius: 5px; background: var(--stage); display: block; }
+      .filmstrip.empty { display: none; }
+      .tl { position: relative; height: 44px; margin-top: .2rem; }
+      .tl-track { position: absolute; left: 0; right: 0; top: 50%; height: 10px; transform: translateY(-50%); background: var(--bg-sink); border-radius: 999px; }
+      .tl-fill { position: absolute; top: 50%; height: 10px; transform: translateY(-50%); background: var(--accent); border-radius: 999px; }
+      .tl input[type="range"] {
+        position: absolute; left: 0; width: 100%; top: 50%; transform: translateY(-50%);
+        -webkit-appearance: none; appearance: none; background: transparent; margin: 0; height: 44px;
+        pointer-events: none;
+      }
+      .tl input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; pointer-events: auto;
+        width: 26px; height: 34px; border-radius: 8px;
+        background: var(--stage); border: 3px solid var(--accent);
+        box-shadow: 0 2px 8px rgba(0,0,0,.35); cursor: grab;
+      }
+      .tl input[type="range"]::-moz-range-thumb {
+        pointer-events: auto; width: 20px; height: 28px; border-radius: 8px;
+        background: var(--stage); border: 3px solid var(--accent);
+        box-shadow: 0 2px 8px rgba(0,0,0,.35); cursor: grab;
+      }
+      .tl input[type="range"]::-moz-range-track { background: transparent; }
+      .time-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: .7rem; align-items: end; margin-top: .5rem; }
+      .time-field label { display: block; font-size: .82rem; font-weight: 700; color: var(--ink-soft); margin-bottom: .3rem; }
+      .time-field input {
+        width: 100%; padding: .55rem .7rem; border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg);
+        font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+      }
+      .dur-chip {
+        text-align: center; font-family: var(--font-head); font-weight: 800; font-size: 1.05rem;
+        background: var(--bg-sink); border-radius: 9px; padding: .55rem .9rem; white-space: nowrap;
+      }
+      .dur-chip small { display: block; font-family: var(--font-body); font-weight: 600; font-size: .72rem; color: var(--ink-soft); letter-spacing: .05em; text-transform: uppercase; }
+      .nudge-row { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .8rem; align-items: center; }
+      .nudge-row .grp { display: inline-flex; gap: .35rem; align-items: center; }
+      .nudge-row .grp span { font-size: .82rem; font-weight: 700; color: var(--ink-faint); margin-right: .1rem; }
+      .nudge {
+        border: 1.5px solid var(--line); background: var(--bg); border-radius: 8px;
+        font-weight: 800; font-size: .85rem; padding: .35rem .6rem; min-height: 2.25rem; min-width: 3rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .nudge:hover { border-color: var(--accent); }
+      .quick-row { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .8rem; align-items: center; }
+      .quick-row span { font-size: .85rem; font-weight: 700; color: var(--ink-soft); }
+      .quick {
+        border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px;
+        font-weight: 700; font-size: .88rem; padding: .4rem .85rem; min-height: 2.25rem;
+      }
+      .quick:hover, .quick.on { border-color: var(--accent); background: rgba(232,164,0,.12); }
+
+      /* Clips automáticos */
+      .auto-actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+      .sugg-grid { display: grid; gap: .8rem; margin-top: 1rem; }
+      @media (min-width: 40rem) { .sugg-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 62rem) { .sugg-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .sugg {
+        border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg);
+        display: flex; flex-direction: column;
+      }
+      .sugg img { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--stage); display: block; }
+      .sugg-body { padding: .75rem .85rem .85rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+      .sugg-time { font-family: var(--font-head); font-weight: 800; font-variant-numeric: tabular-nums; }
+      .sugg-why { color: var(--ink-soft); font-size: .9rem; flex: 1; }
+      .sugg-btns { display: flex; gap: .5rem; margin-top: .45rem; }
+      .sugg-btns .btn-accent { flex: 1; padding: .55rem .5rem; }
+      .sugg-btns .btn-ghost { padding: .55rem .8rem; }
+      .empty-note { color: var(--ink-faint); font-size: .95rem; margin: .8rem 0 0; }
+
+      /* Subtítulos */
+      .sub-grid { display: grid; gap: 1.1rem; }
+      @media (min-width: 56rem) { .sub-grid { grid-template-columns: 1.15fr 1fr; } }
+      .sub-grid textarea {
+        width: 100%; min-height: 8.5rem; resize: vertical;
+        border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg);
+        padding: .7rem .85rem; line-height: 1.55;
+      }
+      .field { margin-bottom: .95rem; }
+      .field > label, .field > .flabel { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .4rem; }
+      .field select {
+        width: 100%; padding: .55rem .7rem; border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg); font-weight: 600;
+      }
+      .field input[type="range"] { width: 100%; accent-color: var(--accent); height: 2.25rem; }
+      .range-val { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-weight: 700; }
+      .swatches { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+      .swatch {
+        width: 40px; height: 40px; border-radius: 10px; border: 2.5px solid var(--line);
+        padding: 0; min-height: 40px;
+      }
+      .swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--bg-raise), 0 0 0 4.5px var(--accent); }
+      .swatches input[type="color"] { width: 44px; height: 40px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); padding: 3px; cursor: pointer; }
+      .cue-list { margin-top: .8rem; border-top: 1px solid var(--line); padding-top: .7rem; display: none; }
+      .cue-list.show { display: block; }
+      .cue-list h3 { font-size: .92rem; margin-bottom: .45rem; }
+      .cue { display: flex; gap: .6rem; font-size: .9rem; padding: .3rem 0; border-bottom: 1px dashed var(--line); }
+      .cue:last-child { border-bottom: none; }
+      .cue .ct { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--accent-strong); white-space: nowrap; }
+      .cue input.ctx { flex: 1 1 auto; min-width: 0; background: transparent; border: none; border-bottom: 1px solid var(--line); border-radius: 0; color: inherit; font: inherit; padding: 0 .15rem; }
+      .cue input.ctx:focus { outline: none; border-bottom: 2px solid #fed866; }
+      .cue-edit-bar { display: none; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; font-size: .85rem; border: 1px dashed var(--line); border-radius: .5rem; padding: .45rem .6rem; margin-bottom: .5rem; }
+      .cue-edit-bar.show { display: flex; }
+      .cue-edit-bar button { white-space: nowrap; }
+      .msg { display: none; margin-top: .8rem; padding: .7rem .9rem; border-radius: 10px; font-size: .93rem; font-weight: 600; }
+      .msg.show { display: block; }
+      .msg.err { background: rgba(214,58,47,.12); color: var(--danger); }
+      .msg.ok { background: rgba(30,142,79,.12); color: var(--ok); }
+
+      /* Generar y resultados */
+      .gen-row { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+      .btn-generate {
+        background: var(--accent); color: var(--accent-ink); border: none; border-radius: 12px;
+        font-family: var(--font-head); font-weight: 800; font-size: 1.05rem;
+        padding: .85rem 1.7rem; min-height: 3.2rem;
+        display: inline-flex; align-items: center; gap: .55rem;
+      }
+      .btn-generate:disabled { opacity: .45; cursor: not-allowed; }
+      .gen-progress { display: none; margin-top: 1rem; }
+      .gen-progress.show { display: block; }
+      .result { display: none; margin-top: 1.1rem; gap: 1rem; }
+      .result.show { display: grid; }
+      @media (min-width: 40rem) { .result { grid-template-columns: minmax(0,22rem) 1fr; align-items: start; } }
+      .result video { width: 100%; border-radius: 10px; background: #000; display: block; }
+      .result .rinfo h3 { font-size: 1.05rem; margin-bottom: .3rem; }
+      .result .rinfo p { color: var(--ink-soft); margin: 0 0 .9rem; font-size: .93rem; }
+      .dl-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+      .btn-dl {
+        background: var(--stage); color: var(--stage-ink); text-decoration: none;
+        border-radius: 10px; font-weight: 800; padding: .7rem 1.3rem; min-height: 2.9rem;
+        display: inline-flex; align-items: center; gap: .5rem;
+      }
+      .btn-open {
+        background: var(--bg); color: var(--ink); text-decoration: none;
+        border: 1.5px solid var(--line); border-radius: 10px; font-weight: 700;
+        padding: .7rem 1.1rem; min-height: 2.9rem; display: inline-flex; align-items: center;
+      }
+      .clips-grid { display: grid; gap: .9rem; margin-top: 1rem; }
+      @media (min-width: 40rem) { .clips-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 62rem) { .clips-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .clip-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg-raise); }
+      .clip-card video { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; display: block; }
+      .clip-card.vertical video { aspect-ratio: 9/12; }
+      .clip-info { padding: .7rem .85rem .85rem; }
+      .clip-info .cn { font-weight: 800; font-size: .95rem; overflow-wrap: anywhere; }
+      .clip-info .cm { color: var(--ink-soft); font-size: .86rem; margin: .15rem 0 .6rem; }
+      footer { margin-top: 2.6rem; color: var(--ink-faint); font-size: .86rem; text-align: center; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ============ ACCESO CON CUENTAS ============ -->
+    <style>
+      .auth-tabs { display: flex; gap: .5rem; margin-top: 1.2rem; }
+      .auth-tabs button { flex: 1; padding: .6rem; border-radius: 10px; border: 1px solid var(--line, #ddd); background: transparent; font-weight: 700; cursor: pointer; color: inherit; }
+      .auth-tabs button.on { background: #fed866; color: #101014; border-color: #fed866; }
+      .auth-form { margin-top: 1rem; text-align: left; }
+      .auth-form label { display: block; font-weight: 700; font-size: .9rem; margin: .7rem 0 .35rem; }
+      .auth-form input { width: 100%; padding: .7rem .8rem; border-radius: 10px; border: 1px solid var(--line, #ccc); font-size: 1rem; box-sizing: border-box; }
+      .auth-form .btn-accent { width: 100%; margin-top: 1rem; padding: .75rem; font-size: 1rem; }
+      .gate-msg { display: none; margin-top: .9rem; font-size: .92rem; padding: .6rem .8rem; border-radius: 8px; background: rgba(254,216,102,.15); }
+      .gate-msg.show { display: block; }
+      .user-chip { font-weight: 700; font-size: .9rem; color: var(--ink-soft); margin-right: .4rem; }
+      .admin-wrap { text-align: left; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .admin-wrap table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+      .admin-wrap td:first-child { word-break: break-all; min-width: 8rem; }
+      .admin-wrap td, .admin-wrap th { padding: .45rem .4rem; border-bottom: 1px solid var(--line, #e5e5e5); vertical-align: top; }
+      .admin-wrap .u-actions button { margin: 0 .25rem .25rem 0; padding: .3rem .55rem; border-radius: 8px; border: 1px solid var(--line, #ccc); background: transparent; cursor: pointer; font-size: .8rem; color: inherit; }
+      .admin-create { display: grid; gap: .5rem; margin: 1rem 0; }
+      .admin-create input, .admin-create select { padding: .55rem .7rem; border-radius: 8px; border: 1px solid var(--line, #ccc); font-size: .95rem; }
+    </style>
+    <div class="gate" id="gate">
+      <div class="gate-card" id="gateCard">
+        <div class="gate-mark" style="width:96px; height:96px; background:none; border-radius:22px; overflow:hidden">
+          <img src="logo-zeux.webp" alt="Logo de Zeux Clip: botón de play dorado con un relámpago" style="width:100%; height:100%; object-fit:cover; display:block" />
+        </div>
+        <h1><span class="zx">Zeux</span> Clip Web</h1>
+        <p class="gate-sub">Entra con tu cuenta para abrir la herramienta de clips.<br />¿No tienes cuenta? Crea una y el administrador la aprueba.</p>
+        <div class="auth-tabs">
+          <button type="button" id="authTabLogin" class="on">Entrar</button>
+          <button type="button" id="authTabRegister">Crear cuenta</button>
+        </div>
+        <form class="auth-form" id="loginForm" novalidate>
+          <label for="loginEmail">Correo</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" />
+          <label for="loginPass">Contraseña</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Tu contraseña" />
+          <button class="btn-accent" type="submit">Entrar</button>
+        </form>
+        <form class="auth-form" id="registerForm" novalidate style="display:none">
+          <label for="regName">Nombre</label>
+          <input id="regName" type="text" autocomplete="name" placeholder="Tu nombre" />
+          <label for="regEmail">Correo</label>
+          <input id="regEmail" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" />
+          <label for="regPass">Contraseña (mínimo 8 caracteres)</label>
+          <input id="regPass" type="password" autocomplete="new-password" placeholder="Crea tu contraseña" />
+          <label style="display:flex; gap:.5rem; align-items:flex-start; font-weight:500; font-size:.88rem; margin-top:.9rem">
+            <input id="regTerms" type="checkbox" style="width:auto; margin-top:.2rem" />
+            <span>Acepto los <a href="#" id="termsLink2" style="color:#fed866; font-weight:700">Términos de Uso y Condiciones</a>, incluyendo que soy responsable del contenido que use y de respetar los derechos de autor.</span>
+          </label>
+          <button class="btn-accent" type="submit">Crear cuenta</button>
+        </form>
+        <p class="gate-msg" id="gateMsg" role="alert"></p>
+        <p class="gate-note">Las cuentas nuevas quedan pendientes hasta que el administrador las apruebe.<br /><a href="#" id="termsLink" style="color:#fed866; font-weight:700">Términos de Uso y Condiciones</a></p>
+        <p class="gate-note" style="margin-top:.9rem">Zeux Clip Web · Versión 2.0<br />© 2026 Pegar Media Group · Todos los derechos reservados</p>
+      </div>
+    </div>
+
+    <!-- ============ TÉRMINOS DE USO ============ -->
+    <div id="termsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:60; padding:1rem; overflow:auto">
+      <div style="max-width:640px; margin:2rem auto; background:var(--surface, #17171c); color:var(--ink, #f2f2f2); border-radius:14px; padding:1.4rem 1.5rem; text-align:left">
+        <h2 style="margin:.2rem 0 1rem">Términos de Uso y Condiciones — Zeux Clip</h2>
+        <p><strong>1. Qué es Zeux Clip.</strong> Una herramienta en línea para recortar videos y crear clips cortos y Shorts/Reels con subtítulos, a partir de videos que el usuario sube o enlaza.</p>
+        <p><strong>2. Uso permitido.</strong> Solo con contenido propio o sobre el que tengas derechos o autorización expresa: tus videos y transmisiones, material con licencia válida o de dominio público.</p>
+        <p><strong>3. Responsabilidad del usuario.</strong> Eres el único responsable del contenido que subes, enlazas, descargas, editas y publicas con Zeux Clip, incluyendo respetar los derechos de autor, marcas, imagen y privacidad de terceros, y los términos de cada plataforma (YouTube, Facebook, Instagram, TikTok, entre otras).</p>
+        <p><strong>4. Usos prohibidos.</strong> Infringir derechos de autor o cualquier ley; descargar o redistribuir contenido de terceros sin autorización; usar la cuenta de otra persona; cualquier fin ilícito.</p>
+        <p><strong>5. Exención de responsabilidad.</strong> Zeux Clip y su propietario ofrecen la herramienta «tal cual», únicamente como un medio técnico de edición. <strong>No somos responsables del uso inapropiado que cualquier usuario haga de la herramienta, ni de reclamos, demandas o sanciones de terceros derivados de ese uso, incluidos los relacionados con derechos de autor.</strong> Cada usuario responde exclusivamente por su contenido y por sus actos.</p>
+        <p><strong>6. Cuentas.</strong> El acceso es por cuenta aprobada por el administrador. Podemos aprobar, suspender o eliminar cuentas que incumplan estos términos, sin previo aviso.</p>
+        <p><strong>7. Disponibilidad.</strong> El servicio puede cambiar, interrumpirse o terminar en cualquier momento; no se garantiza disponibilidad continua.</p>
+        <p><strong>8. Cambios.</strong> Podemos actualizar estos términos; el uso continuado de Zeux Clip implica su aceptación.</p>
+        <button class="btn-accent" id="termsClose" type="button" style="width:100%; padding:.7rem; margin-top:.6rem">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- ============ HERRAMIENTA ============ -->
+    <div class="tool" id="tool">
+      <div class="wrap">
+        <div class="topbar">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 5.5v13" stroke="#fed866" stroke-width="2.4" stroke-linecap="round"/><path d="M20 5.5v13" stroke="#fed866" stroke-width="2.4" stroke-linecap="round"/><rect x="4" y="8" width="16" height="8" rx="2" fill="#fed866"/><path d="M10.2 9.8v4.4l4-2.2-4-2.2Z" fill="#101014"/></svg>
+            </span>
+            <span class="brand-name"><span class="zx">Zeux</span> Clip Web</span>
+            <span class="brand-tag">· Clips y Shorts con subtítulos</span>
+          </div>
+          <span class="spacer"></span>
+          <span class="user-chip" id="userChip"></span>
+          <button class="lock-btn" id="plansBtn" type="button">💎 Planes</button>
+          <button class="lock-btn" id="adminBtn" type="button" style="display:none">Admin<span id="adminBadge" style="display:none; background:#ff5d47; color:#fff; border-radius:999px; padding:.08rem .45rem; font-size:.72rem; font-weight:800; margin-left:.45rem; vertical-align:2px">0</span></button>
+          <button class="lock-btn" id="lockBtn" type="button">Salir</button>
+        </div>
+
+        <!-- PANEL PLANES -->
+        <section class="step" id="plansPanel" style="display:none" aria-labelledby="h-plans">
+          <div class="step-head">
+            <span class="step-num">PRO</span>
+            <h2 id="h-plans">Planes</h2>
+            <p id="plansState">Cargando tu plan…</p>
+          </div>
+          <div class="panel">
+            <div class="clips-grid">
+              <div style="border:1px solid var(--line); border-radius:14px; padding:1rem; background:#ffffff; color:#111111">
+                <h3 style="margin:.1rem 0; color:#111111">Free · $0</h3>
+                <p>7 días de prueba<br />10 clips en total<br />Con subtítulos automáticos</p>
+              </div>
+              <div style="border:2px solid #fed866; border-radius:14px; padding:1rem; background:#ffffff; color:#111111">
+                <h3 style="margin:.1rem 0; color:#111111">Pro Mensual · $9.99/mes</h3>
+                <p>Clips <strong>ilimitados</strong><br />Sin límite de días<br />Todo incluido</p>
+                <div id="paypal-button-container-P-25327132NB599113YNMJRM2A" style="min-height:3rem; max-width:22rem"></div>
+                <p class="gate-note" style="margin-top:.4rem; color:#444444">¿No ves el botón oficial? <a href="#" id="payMonthlyLink" style="color:#0b5ed7">Paga con este enlace</a></p>
+              </div>
+              <div style="border:1px solid var(--line); border-radius:14px; padding:1rem; background:#ffffff; color:#111111">
+                <h3 style="margin:.1rem 0; color:#111111">Pro Anual · $100/año</h3>
+                <p>Clips <strong>ilimitados</strong><br />Dos meses de regalo<br />Todo incluido</p>
+                <div id="paypal-button-container-P-7CM73496XU310613VNMJROZA" style="min-height:3rem; max-width:22rem"></div>
+                <p class="gate-note" style="margin-top:.4rem; color:#444444">¿No ves el botón oficial? <a href="#" id="payYearlyLink" style="color:#0b5ed7">Paga con este enlace</a></p>
+              </div>
+            </div>
+            <p class="gate-note" style="margin-top:.8rem">El pago se hace por PayPal a <strong>Giftcard RD</strong>. Al pagar, usa el <strong>mismo correo de tu cuenta de Zeux Clip</strong> (o escríbelo en la nota del pago): en cuanto se confirme el pago, tu cuenta pasa a Pro. Es una suscripción de PayPal: se renueva sola y puedes cancelarla cuando quieras desde tu cuenta de PayPal.</p>
+          </div>
+        </section>
+
+        <!-- PANEL ADMIN -->
+        <section class="step" id="adminPanel" style="display:none" aria-labelledby="h-admin">
+          <div class="step-head">
+            <span class="step-num">ADMIN</span>
+            <h2 id="h-admin">Usuarios</h2>
+            <p>Crea cuentas para demos y gestiona quién puede entrar.</p>
+          </div>
+          <div class="panel admin-wrap">
+            <h3 style="margin:.2rem 0 .4rem">Crear usuario (nace activo)</h3>
+            <div class="admin-create">
+              <input id="nuName" type="text" placeholder="Nombre" />
+              <input id="nuEmail" type="email" placeholder="Correo" />
+              <input id="nuPass" type="text" placeholder="Contraseña (mín. 8)" />
+              <select id="nuPlan">
+                <option value="free">Plan Free</option>
+                <option value="pro">Plan Pro</option>
+              </select>
+              <button class="btn-accent" id="nuBtn" type="button" style="padding:.6rem">Crear usuario</button>
+              <p class="gate-msg" id="nuMsg" role="alert"></p>
+            </div>
+            <h3 style="margin:1rem 0 .4rem">Cuentas registradas</h3>
+            <div id="adminUsers">Cargando…</div>
+            <button class="lock-btn" id="adminRefresh" type="button" style="margin-top:.6rem">Actualizar lista</button>
+          </div>
+        </section>
+
+        <!-- PASO 1 · FUENTE -->
+        <section class="step" aria-labelledby="h-source">
+          <div class="step-head">
+            <span class="step-num">PASO 1</span>
+            <h2 id="h-source">Elige el video</h2>
+            <p>Archivo, enlace directo o transmisión en vivo.</p>
+          </div>
+          <div class="panel">
+            <div class="tabs" role="tablist" aria-label="Fuente del video">
+              <button class="tab" role="tab" id="tab-file" aria-selected="true" aria-controls="pane-file" type="button">Subir archivo</button>
+              <button class="tab" role="tab" id="tab-link" aria-selected="false" aria-controls="pane-link" type="button">Pegar enlace</button>
+              <button class="tab" role="tab" id="tab-live" aria-selected="false" aria-controls="pane-live" type="button">En vivo <span style="background:#fed866;color:#101014;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.04em">PRÓXIMAMENTE</span></button>
+            </div>
+
+            <div class="tabpane active" id="pane-file" role="tabpanel" aria-labelledby="tab-file">
+              <div class="dropzone" id="dropzone">
+                <strong>Arrastra aquí tu video</strong>
+                MP4, WebM o MOV — se procesa en este dispositivo, sin subirse a ningún servidor.
+                <div class="pick"><button class="btn-dark" id="pickBtn" type="button">Elegir archivo</button></div>
+                <input type="file" id="fileInput" accept="video/*" class="hidden" />
+              </div>
+            </div>
+
+            <div class="tabpane" id="pane-link" role="tabpanel" aria-labelledby="tab-link">
+              <div class="url-row">
+                <input id="linkInput" type="url" placeholder="Pega el enlace directo del video (MP4 o WebM)…" aria-label="Enlace del video" />
+                <button class="btn-dark" id="analyzeBtn" type="button">Analizar enlace</button>
+              </div>
+              <p class="hint">El análisis es de una sola pasada. Ahora también acepta enlaces de <strong>YouTube y Facebook</strong>: el servidor de Zeux Clip descarga el video y lo trae a tu navegador (puede tardar según el tamaño). También sirve con enlaces directos a archivos de video (MP4 o WebM).</p>
+            </div>
+
+            <div class="tabpane" id="pane-live" role="tabpanel" aria-labelledby="tab-live">
+              <div style="background:rgba(254,216,102,.12);border:1.5px solid #fed866;border-radius:12px;padding:14px 16px;margin-bottom:12px">
+                <strong>🚧 Clips en vivo: en desarrollo</strong>
+                <p style="margin:6px 0 0">Estamos terminando esta función para que grabar momentos de una transmisión sea rápido y estable. Llega muy pronto. Mientras tanto, si la transmisión ya terminó, pega su enlace en la pestaña «Pegar enlace» y crea el clip como un video normal.</p>
+              </div>
+              <div class="url-row">
+                <input id="liveInput" type="url" placeholder="Pega el enlace de la transmisión (YouTube, Facebook o archivo de stream)…" aria-label="Enlace de la transmisión en vivo" disabled />
+                <button class="btn-dark" id="liveBtn" type="button" disabled>Conectar</button>
+              </div>
+              <p class="hint">Disponible próximamente.</p>
+            </div>
+
+            <div class="src-status" id="srcStatus">
+              <div class="progress">
+                <div class="progress-top"><span class="lbl" id="srcStatusLbl">Analizando…</span><span class="pct" id="srcStatusPct">0%</span></div>
+                <div class="bar"><i id="srcStatusBar"></i></div>
+              </div>
+            </div>
+            <div class="msg err" id="srcError" role="alert"></div>
+            <div class="src-meta" id="srcMeta">
+              <img id="srcThumb" alt="Miniatura del video cargado" />
+              <div>
+                <div class="t" id="srcName">—</div>
+                <div class="d" id="srcDetails">—</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PASO 2 · VIDEO Y TIEMPO -->
+        <section class="step" aria-labelledby="h-time">
+          <div class="step-head">
+            <span class="step-num">PASO 2</span>
+            <h2 id="h-time">Video y tramo</h2>
+            <p>Arrastra las agarraderas o usa los ajustes finos.</p>
+          </div>
+          <div class="stage-grid">
+            <div class="stage">
+              <div class="stage-box" id="stageBox">
+                <div class="stage-empty" id="stageEmpty">
+                  <strong>Tu video aparecerá aquí</strong>
+                  Sube un archivo o analiza un enlace en el paso 1.
+                </div>
+                <video id="player" class="hidden" controls playsinline crossorigin="anonymous"></video>
+                <span class="live-badge" id="liveBadge">EN VIVO</span>
+                <div class="sub-overlay pos-bottom" id="subOverlay"></div>
+              </div>
+              <div class="stage-tools">
+                <span class="seg" role="group" aria-label="Formato del clip">
+                  <button type="button" data-format="vertical" aria-pressed="true">Vertical 9:16</button>
+                  <button type="button" data-format="horizontal" aria-pressed="false">Horizontal 16:9</button>
+                  <button type="button" data-format="original" aria-pressed="false">Original</button>
+                </span>
+                <button class="btn-ghost" id="previewSegBtn" type="button" disabled>▶ Ver el tramo</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="seg" role="group" aria-label="Modo de corte" style="margin-bottom:.4rem">
+                <button type="button" id="modeManualBtn" aria-pressed="true">Punto específico</button>
+                <button type="button" id="modeAutoBtn" aria-pressed="false">Clips automáticos</button>
+              </div>
+
+              <div id="manualPanel">
+                <div class="filmstrip empty" id="filmstrip" aria-hidden="true"></div>
+                <div class="tl" id="tlBox">
+                  <div class="tl-track"></div>
+                  <div class="tl-fill" id="tlFill"></div>
+                  <input type="range" id="rangeStart" min="0" max="100" step="0.1" value="0" aria-label="Inicio del tramo" />
+                  <input type="range" id="rangeEnd" min="0" max="100" step="0.1" value="100" aria-label="Fin del tramo" />
+                </div>
+                <div class="time-grid">
+                  <div class="time-field">
+                    <label for="startInput">Inicio</label>
+                    <input id="startInput" type="text" value="0:00" inputmode="numeric" />
+                  </div>
+                  <div class="dur-chip"><small>Duración</small><span id="durLabel">0:00</span></div>
+                  <div class="time-field">
+                    <label for="endInput">Fin</label>
+                    <input id="endInput" type="text" value="0:00" inputmode="numeric" />
+                  </div>
+                </div>
+                <div class="nudge-row">
+                  <span class="grp"><span>Inicio</span>
+                    <button class="nudge" type="button" data-nudge="start,-5">−5s</button>
+                    <button class="nudge" type="button" data-nudge="start,-1">−1s</button>
+                    <button class="nudge" type="button" data-nudge="start,1">+1s</button>
+                    <button class="nudge" type="button" data-nudge="start,5">+5s</button>
+                  </span>
+                  <span class="grp"><span>Fin</span>
+                    <button class="nudge" type="button" data-nudge="end,-5">−5s</button>
+                    <button class="nudge" type="button" data-nudge="end,-1">−1s</button>
+                    <button class="nudge" type="button" data-nudge="end,1">+1s</button>
+                    <button class="nudge" type="button" data-nudge="end,5">+5s</button>
+                  </span>
+                </div>
+                <div class="quick-row">
+                  <span>Duración rápida:</span>
+                  <button class="quick" type="button" data-quick="15">15s</button>
+                  <button class="quick" type="button" data-quick="30">30s</button>
+                  <button class="quick" type="button" data-quick="45">45s</button>
+                  <button class="quick" type="button" data-quick="60">60s</button>
+                  <button class="quick" type="button" data-quick="90">90s</button>
+                </div>
+              </div>
+
+              <div id="autoPanel" class="hidden">
+                <p class="hint" style="margin-top:.2rem">Zeux Clip revisa el audio completo del video y propone los momentos con más energía: picos de volumen, aplausos y habla continua. De cada propuesta decides tú: crear el clip o descartarla.</p>
+                <div class="auto-actions" style="margin-top:.7rem">
+                  <button class="btn-dark" id="autoAnalyzeBtn" type="button" disabled>Analizar momentos</button>
+                </div>
+                <div class="src-status" id="autoStatus">
+                  <div class="progress">
+                    <div class="progress-top"><span class="lbl" id="autoStatusLbl">Analizando el audio…</span><span class="pct" id="autoStatusPct">0%</span></div>
+                    <div class="bar"><i id="autoStatusBar"></i></div>
+                  </div>
+                </div>
+                <div class="msg err" id="autoError" role="alert"></div>
+                <div class="sugg-grid" id="suggGrid"></div>
+                <p class="empty-note hidden" id="autoEmpty">Todavía no hay propuestas. Carga un video y pulsa «Analizar momentos».</p>
+              </div>
+
+              <div id="livePanel" class="hidden">
+                <p class="hint" style="margin-top:.2rem">Estás conectado a una transmisión en vivo: no hay línea de tiempo porque el video aún no termina. Elige la duración y graba el momento cuando quieras.</p>
+                <div class="quick-row">
+                  <span>Capturar:</span>
+                  <button class="quick live-dur" type="button" data-livedur="15">15s</button>
+                  <button class="quick live-dur on" type="button" data-livedur="30">30s</button>
+                  <button class="quick live-dur" type="button" data-livedur="60">60s</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PASO 3 · SUBTÍTULOS -->
+        <section class="step" aria-labelledby="h-subs">
+          <div class="step-head">
+            <span class="step-num">PASO 3</span>
+            <h2 id="h-subs">Subtítulos</h2>
+            <p>Automáticos, sincronizados y sin huecos.</p>
+          </div>
+          <div class="panel">
+            <div class="seg" role="group" aria-label="Subtítulos activados" style="margin-bottom:1rem">
+              <button type="button" id="subsOnBtn" aria-pressed="true">Subtítulos automáticos</button>
+              <button type="button" id="subsOffBtn" aria-pressed="false">Sin subtítulos</button>
+            </div>
+            <div class="sub-grid" id="subsBody">
+              <div>
+                <div class="field">
+                  <label for="transcript">Lo que se dice en el tramo</label>
+                  <textarea id="transcript" placeholder="Escribe o dicta lo que se dice en el video, una frase por línea. Zeux Clip lo reparte en subtítulos que cubren el tramo completo, sin dejar espacios sin subtitular."></textarea>
+                </div>
+                <div class="gen-row">
+                  <button class="btn-dark" id="autoSubBtn" type="button">✨ Generar subtítulos automáticos</button>
+                  <button class="btn-ghost" id="syncBtn" type="button">Sincronizar subtítulos</button>
+                  <button class="btn-ghost" id="dictateBtn" type="button">🎙 Dictar</button>
+                </div>
+                <div class="msg" id="subMsg" role="status"></div>
+                <div class="cue-list" id="cueList">
+                  <h3>Subtítulos del tramo</h3>
+                  <div class="cue-edit-bar" id="cueEditBar">
+                    <span>✏️ Puedes corregir cualquier línea: se aplica a la vista previa y al clip final. Es opcional.</span>
+                    <button class="btn-ghost" id="cueRestoreBtn" type="button">Restaurar originales</button>
+                  </div>
+                  <div id="cueItems"></div>
+                </div>
+              </div>
+              <div>
+                <div class="field">
+                  <label for="subSize">Tamaño de letra · <span class="range-val" id="subSizeVal">46</span></label>
+                  <input type="range" id="subSize" min="28" max="76" step="2" value="46" />
+                </div>
+                <div class="field">
+                  <span class="flabel" id="colorLabel">Color de letra</span>
+                  <div class="swatches" role="group" aria-labelledby="colorLabel">
+                    <button class="swatch" type="button" data-color="#ffffff" style="background:#ffffff" aria-pressed="true" aria-label="Blanco"></button>
+                    <button class="swatch" type="button" data-color="#fed866" style="background:#fed866" aria-pressed="false" aria-label="Amarillo"></button>
+                    <button class="swatch" type="button" data-color="#ffb300" style="background:#ffb300" aria-pressed="false" aria-label="Dorado"></button>
+                    <button class="swatch" type="button" data-color="#ff8a1e" style="background:#ff8a1e" aria-pressed="false" aria-label="Naranja"></button>
+                    <button class="swatch" type="button" data-color="#ff5d47" style="background:#ff5d47" aria-pressed="false" aria-label="Coral"></button>
+                    <button class="swatch" type="button" data-color="#e5322d" style="background:#e5322d" aria-pressed="false" aria-label="Rojo"></button>
+                    <button class="swatch" type="button" data-color="#ff4fa3" style="background:#ff4fa3" aria-pressed="false" aria-label="Rosa"></button>
+                    <button class="swatch" type="button" data-color="#e33fd1" style="background:#e33fd1" aria-pressed="false" aria-label="Magenta"></button>
+                    <button class="swatch" type="button" data-color="#8b5cf6" style="background:#8b5cf6" aria-pressed="false" aria-label="Morado"></button>
+                    <button class="swatch" type="button" data-color="#3d8bff" style="background:#3d8bff" aria-pressed="false" aria-label="Azul"></button>
+                    <button class="swatch" type="button" data-color="#33c4ff" style="background:#33c4ff" aria-pressed="false" aria-label="Celeste"></button>
+                    <button class="swatch" type="button" data-color="#2dd4bf" style="background:#2dd4bf" aria-pressed="false" aria-label="Turquesa"></button>
+                    <button class="swatch" type="button" data-color="#37e08b" style="background:#37e08b" aria-pressed="false" aria-label="Verde"></button>
+                    <button class="swatch" type="button" data-color="#a8e10c" style="background:#a8e10c" aria-pressed="false" aria-label="Lima"></button>
+                    <button class="swatch" type="button" data-color="#9aa3ab" style="background:#9aa3ab" aria-pressed="false" aria-label="Gris"></button>
+                    <button class="swatch" type="button" data-color="#101014" style="background:#101014" aria-pressed="false" aria-label="Negro"></button>
+                    <input type="color" id="subColorCustom" value="#ffffff" aria-label="Color personalizado" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="subFont">Tipo de letra</label>
+                  <select id="subFont">
+                    <option value="'Manrope', sans-serif">Manrope · clara y moderna</option>
+                    <option value="'Montserrat', sans-serif">Montserrat · la favorita de los clips</option>
+                    <option value="'Poppins', sans-serif">Poppins · redonda y alegre</option>
+                    <option value="'Rubik', sans-serif">Rubik · suave y moderna</option>
+                    <option value="'Sora', sans-serif">Sora · firme</option>
+                    <option value="'Archivo Black', sans-serif">Archivo Black · impacto</option>
+                    <option value="'Anton', sans-serif">Anton · titulares</option>
+                    <option value="'Bebas Neue', sans-serif">Bebas Neue · alta y estrecha</option>
+                    <option value="'Playfair Display', serif">Playfair · elegante</option>
+                    <option value="'Pacifico', cursive">Pacifico · cursiva decorativa</option>
+                    <option value="'Dancing Script', cursive">Dancing Script · cursiva manuscrita</option>
+                    <option value="'Caveat', cursive">Caveat · manuscrita casual</option>
+                    <option value="'Space Mono', monospace">Space Mono · técnica</option>
+                    <option value="Impact, 'Arial Black', sans-serif">Impact · clásica de clips</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="flabel">Estilo de letra</span>
+                  <div class="seg" role="group" aria-label="Estilo de letra">
+                    <button type="button" data-wi="normal" aria-pressed="false">Normal</button>
+                    <button type="button" data-wi="negrita" aria-pressed="true"><strong>Negrita</strong></button>
+                    <button type="button" data-wi="cursiva" aria-pressed="false"><em>Cursiva</em></button>
+                    <button type="button" data-wi="negrita-cursiva" aria-pressed="false"><strong><em>Negrita cursiva</em></strong></button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="subEffect">Efecto</label>
+                  <select id="subEffect">
+                    <option value="outline">Contorno fuerte</option>
+                    <option value="karaoke">Karaoke · se ilumina al hablar</option>
+                    <option value="neon">Neón brillante</option>
+                    <option value="tresd">Efecto 3D</option>
+                    <option value="gradient">Degradado</option>
+                    <option value="shadow">Sombra suave</option>
+                    <option value="box">Fondo sólido</option>
+                    <option value="highlight">Resaltado</option>
+                    <option value="none">Sin efecto</option>
+                  </select>
+                </div>
+                <div class="field hidden" id="boxColorField">
+                  <span class="flabel" id="boxColorLabel">Color del fondo / resaltado</span>
+                  <div class="swatches" role="group" aria-labelledby="boxColorLabel">
+                    <button class="swatch" type="button" data-boxcolor="#101014" style="background:#101014" aria-pressed="true" aria-label="Negro"></button>
+                    <button class="swatch" type="button" data-boxcolor="#ffffff" style="background:#ffffff" aria-pressed="false" aria-label="Blanco"></button>
+                    <button class="swatch" type="button" data-boxcolor="#fed866" style="background:#fed866" aria-pressed="false" aria-label="Amarillo"></button>
+                    <button class="swatch" type="button" data-boxcolor="#d63a2f" style="background:#d63a2f" aria-pressed="false" aria-label="Rojo"></button>
+                    <button class="swatch" type="button" data-boxcolor="#ff8a1e" style="background:#ff8a1e" aria-pressed="false" aria-label="Naranja"></button>
+                    <button class="swatch" type="button" data-boxcolor="#ff4fa3" style="background:#ff4fa3" aria-pressed="false" aria-label="Rosa"></button>
+                    <button class="swatch" type="button" data-boxcolor="#8b5cf6" style="background:#8b5cf6" aria-pressed="false" aria-label="Morado"></button>
+                    <button class="swatch" type="button" data-boxcolor="#2563eb" style="background:#2563eb" aria-pressed="false" aria-label="Azul"></button>
+                    <button class="swatch" type="button" data-boxcolor="#159947" style="background:#159947" aria-pressed="false" aria-label="Verde"></button>
+                    <button class="swatch" type="button" data-boxcolor="#0d9488" style="background:#0d9488" aria-pressed="false" aria-label="Turquesa"></button>
+                    <input type="color" id="subBoxCustom" value="#101014" aria-label="Color de fondo personalizado" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="subPos">Posición</label>
+                  <select id="subPos">
+                    <option value="bottom">Abajo</option>
+                    <option value="center">Centro</option>
+                    <option value="top">Arriba</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PASO 4 · GENERAR -->
+        <section class="step" aria-labelledby="h-gen">
+          <div class="step-head">
+            <span class="step-num">PASO 4</span>
+            <h2 id="h-gen">Genera tu clip</h2>
+            <p>Se graba en tiempo real con los subtítulos quemados.</p>
+          </div>
+          <div class="panel">
+            <div class="gen-row">
+              <button class="btn-generate" id="generateBtn" type="button" disabled>✂ Generar clip</button>
+              <button class="btn-generate hidden" id="recordLiveBtn" type="button">● Grabar el momento</button>
+              <span class="hint" id="genHint" style="margin:0">Primero carga un video en el paso 1.</span>
+            </div>
+            <div class="gen-progress" id="genProgress">
+              <div class="progress">
+                <div class="progress-top"><span class="lbl" id="genLbl">Generando el clip…</span><span class="pct" id="genPct">0%</span></div>
+                <div class="bar" id="genBarWrap"><i id="genBar"></i></div>
+              </div>
+            </div>
+            <div class="msg err" id="genError" role="alert"></div>
+            <div class="result" id="resultBox">
+              <video id="resultVideo" controls playsinline></video>
+              <div class="rinfo">
+                <h3 id="resultTitle">Tu clip está listo</h3>
+                <p id="resultMeta">—</p>
+                <div class="dl-row">
+                  <a class="btn-dl" id="resultDownload" href="#" download>⬇ Descargar el video</a>
+                  <a class="btn-open" id="resultOpen" href="#" target="_blank" rel="noopener">Abrir el video</a>
+                </div>
+                <p class="hint">En el móvil: si la descarga no arranca sola, toca «Abrir el video» y guárdalo desde el reproductor (mantén presionado el video o usa el menú ⋮ → Descargar).</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MIS CLIPS -->
+        <section class="step" aria-labelledby="h-clips">
+          <div class="step-head">
+            <span class="step-num">LISTA</span>
+            <h2 id="h-clips">Mis clips de esta sesión</h2>
+            <p>Descárgalos antes de cerrar la página.</p>
+          </div>
+          <p class="empty-note" id="clipsEmpty">Aún no has generado clips en esta sesión.</p>
+          <div class="clips-grid" id="clipsGrid"></div>
+        </section>
+
+        <footer style="text-align:center; line-height:1.6">
+          <div><strong>Zeux Clip Web</strong> · Versión 2.0</div>
+          <div>© 2026 Pegar Media Group · Todos los derechos reservados</div>
+        </footer>
+      </div>
+    </div>
+
+    <canvas id="thumbCanvas" width="320" height="180" class="hidden"></canvas>
+
+    <!-- ============ AYUDA INTELIGENTE ============ -->
+    <button id="helpFab" type="button" aria-label="Ayuda inteligente" title="Ayuda inteligente">?</button>
+    <div id="helpPanel" role="dialog" aria-label="Asistente de ayuda de Zeux Clip">
+      <div class="help-head">
+        <div>
+          <strong>Asistente Zeux</strong>
+          <span>Ayuda inteligente · responde al instante</span>
+        </div>
+        <button id="helpClose" type="button" aria-label="Cerrar ayuda">✕</button>
+      </div>
+      <div class="help-body" id="helpBody"></div>
+      <div class="help-chips" id="helpChips"></div>
+      <form class="help-form" id="helpForm">
+        <input id="helpInput" type="text" placeholder="Escribe tu pregunta…" autocomplete="off" />
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+    <style>
+      #helpFab { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 65; width: 3.4rem; height: 3.4rem; border-radius: 50%; border: none; background: #fed866; color: #101014; font-size: 1.5rem; font-weight: 900; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.4); }
+      #helpFab:active { transform: scale(.95); }
+      #helpPanel { position: fixed; right: 1rem; bottom: calc(5rem + env(safe-area-inset-bottom)); z-index: 66; width: min(92vw, 23rem); max-height: min(70vh, 34rem); display: none; flex-direction: column; background: var(--surface, #17171c); color: var(--ink, #f2f2f2); border: 1px solid var(--line, #333); border-radius: 16px; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
+      #helpPanel.open { display: flex; }
+      .help-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .8rem .95rem; background: rgba(254,216,102,.12); border-bottom: 1px solid var(--line, #333); }
+      .help-head strong { display: block; font-size: 1rem; }
+      .help-head span { display: block; font-size: .76rem; opacity: .75; }
+      .help-head button { background: transparent; border: none; color: inherit; font-size: 1rem; cursor: pointer; padding: .3rem; }
+      .help-body { padding: .8rem .95rem; overflow-y: auto; display: flex; flex-direction: column; gap: .55rem; font-size: .9rem; line-height: 1.45; }
+      .help-msg { max-width: 88%; padding: .55rem .7rem; border-radius: 12px; }
+      .help-msg.bot { background: rgba(255,255,255,.07); align-self: flex-start; }
+      .help-msg.user { background: #fed866; color: #101014; align-self: flex-end; font-weight: 600; }
+      .help-chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 .95rem .6rem; }
+      .help-chips button { border: 1px solid var(--line, #444); background: transparent; color: inherit; border-radius: 999px; padding: .32rem .65rem; font-size: .78rem; cursor: pointer; }
+      .help-form { display: flex; gap: .5rem; padding: .7rem .95rem .95rem; border-top: 1px solid var(--line, #333); }
+      .help-form input { flex: 1; min-width: 0; padding: .55rem .7rem; border-radius: 10px; border: 1px solid var(--line, #444); background: transparent; color: inherit; font-size: .92rem; }
+      .help-form button { background: #fed866; color: #101014; border: none; border-radius: 10px; padding: .55rem .9rem; font-weight: 800; cursor: pointer; }
+
+      /* Ajuste responsivo móvil: opciones ordenadas y sin desborde lateral */
+      .sub-grid, .sub-grid > *, .field { min-width: 0; }
+      .seg { max-width: 100%; flex-wrap: wrap; }
+      .field select, .field input[type="range"] { max-width: 100%; }
+      .swatches input[type="color"] { min-width: 0; }
+      @media (max-width: 40rem) {
+        .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 16px; }
+        .seg button { white-space: nowrap; padding: .45rem .3rem; }
+        .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+        .swatch { width: 100%; height: 42px; }
+        .swatches input[type="color"] { width: 100%; height: 42px; padding: 2px; }
+      }
+    </style>
+    <video id="thumbVideo" class="hidden" muted playsinline preload="auto" crossorigin="anonymous"></video>
+
+    <script>
+    (function () {
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+
+      /* ================= Estado ================= */
+      var S = {
+        unlocked: false,
+        sourceType: null,        // 'file' | 'link' | 'live'
+        fileBlob: null,          // Blob/File si vino de archivo (para análisis de audio)
+        objectUrl: null,
+        duration: 0,
+        start: 0, end: 0,
+        mode: "manual",          // 'manual' | 'auto'
+        format: "vertical",      // 'vertical' | 'horizontal' | 'original'
+        live: false,
+        liveDur: 30,
+        subsOn: true,
+        genSubsOff: false,       // true solo mientras se genera un clip «Sin subtítulos» desde una sugerencia
+        cues: [],                // [{from,to,text}] en segundos relativos al tramo
+        style: { size: 46, color: "#ffffff", font: "'Manrope', sans-serif", effect: "outline", box: "#101014", pos: "bottom", weight: 800, italic: false },
+        generating: false,
+        clipCount: 0,
+        previewing: false
+      };
+      var ACCESS_CODE = "ZEUX2026";
+
+      /* ================= Utilidades ================= */
+      function fmt(t) {
+        if (!isFinite(t) || t == null) return "0:00";
+        t = Math.max(0, Math.round(t));
+        var m = Math.floor(t / 60), s = t % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function parseTime(str) {
+        str = (str || "").trim();
+        if (!str) return null;
+        var parts = str.split(":");
+        var v = 0;
+        for (var i = 0; i < parts.length; i++) {
+          var n = parseFloat(parts[i].replace(",", "."));
+          if (isNaN(n)) return null;
+          v = v * 60 + n;
+        }
+        return v;
+      }
+      function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+      function showMsg(el, text, kind) {
+        el.textContent = text || "";
+        el.className = "msg" + (text ? " show " + (kind || "") : "");
+      }
+      function setProgress(parts, pct, label) {
+        pct = clamp(Math.round(pct), 0, 100);
+        parts.bar.style.width = pct + "%";
+        parts.pct.textContent = pct + "%";
+        if (label != null) parts.lbl.textContent = label;
+      }
+
+      var player = $("player");
+
+      /* ================= Cuentas de usuario ================= */
+      var gate = $("gate"), tool = $("tool");
+      var ZX = {
+        token: "",
+        user: null,
+        base: function () {
+          return (typeof ZEUX_BACKEND === "string" && ZEUX_BACKEND) ? ZEUX_BACKEND : "https://zeux-clip-backend.onrender.com";
+        }
+      };
+      try {
+        ZX.token = localStorage.getItem("zeux_token") || "";
+        ZX.user = JSON.parse(localStorage.getItem("zeux_user") || "null");
+      } catch (e) {}
+      function zxSave() {
+        try {
+          if (ZX.token) localStorage.setItem("zeux_token", ZX.token); else localStorage.removeItem("zeux_token");
+          if (ZX.user) localStorage.setItem("zeux_user", JSON.stringify(ZX.user)); else localStorage.removeItem("zeux_user");
+        } catch (e) {}
+      }
+      function zxMsg(text) {
+        var m = $("gateMsg");
+        m.textContent = text || "";
+        m.classList.toggle("show", !!text);
+      }
+      function zxResolve(cb) {
+        if (typeof resolveBackend === "function") { resolveBackend(cb); return; }
+        cb();
+      }
+      function zxFp() {
+        try {
+          var saved = localStorage.getItem("zx_fp");
+          if (saved) return saved;
+          var c = document.createElement("canvas"); c.width = 200; c.height = 50;
+          var x = c.getContext("2d"); x.font = "16px Arial"; x.fillStyle = "#f60"; x.fillRect(10, 10, 60, 20); x.fillStyle = "#069"; x.fillText("Zeux", 12, 26);
+          var raw = c.toDataURL() + "|" + navigator.userAgent + "|" + screen.width + "x" + screen.height + "|" + (navigator.language || "") + "|" + new Date().getTimezoneOffset();
+          var h1 = 0, h2 = 0;
+          for (var i = 0; i < raw.length; i++) { h1 = (h1 * 31 + raw.charCodeAt(i)) >>> 0; h2 = (h2 * 17 + raw.charCodeAt(i) * 7) >>> 0; }
+          var fp = ("0000000" + h1.toString(16)).slice(-8) + ("0000000" + h2.toString(16)).slice(-8);
+          localStorage.setItem("zx_fp", fp);
+          return fp;
+        } catch (e) { return ""; }
+      }
+      function zxPlanText(u) {
+        if (!u) return "";
+        var pi = u.plan_info || {};
+        if (pi.effective === "owner") return "Dueño · ilimitado";
+        if (pi.effective === "pro") return "PRO · ilimitado" + (pi.pro_until ? " hasta el " + new Date(pi.pro_until * 1000).toLocaleDateString("es") : "");
+        return "Free · " + (pi.clips_left != null ? pi.clips_left : 10) + "/10 clips · " + (pi.trial_days_left != null ? pi.trial_days_left : 7) + " días de prueba";
+      }
+      function zxApi(path, opts, cb, retried) {
+        zxResolve(function () {
+          var o = opts || {};
+          var headers = o.headers || {};
+          headers["X-Fingerprint"] = zxFp();
+          if (ZX.token) headers["Authorization"] = "Bearer " + ZX.token;
+          if (o.body) headers["Content-Type"] = "application/json";
+          fetch(ZX.base() + path, { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined })
+            .then(function (r) { return r.json().then(function (j) { cb(null, r.status, j); }); })
+            .catch(function (e) {
+              if (!retried) { setTimeout(function () { zxApi(path, opts, cb, true); }, 3000); return; }
+              cb(e, 0, null);
+            });
+        });
+      }
+      function zxBadge(n) {
+        var b = $("adminBadge");
+        if (!b) return;
+        if (ZX.user && ZX.user.role === "admin" && n > 0) { b.textContent = n; b.style.display = ""; }
+        else b.style.display = "none";
+      }
+      function zxEnter(user) {
+        ZX.user = user; zxSave();
+        S.unlocked = true;
+        gate.style.display = "none";
+        tool.classList.add("open");
+        $("userChip").textContent = user ? (user.name + " · " + zxPlanText(user)) : "";
+        zxApi("/billing/plans", {}, function (err, status, j) { if (!err && j && j.ok) ZX.paypal = j.pro; });
+        $("adminBtn").style.display = user && user.role === "admin" ? "" : "none";
+        zxBadge(user ? user.pending_count || 0 : 0);
+        window.scrollTo(0, 0);
+      }
+      function zxLeave(msg) {
+        ZX.token = ""; ZX.user = null; zxSave();
+        S.unlocked = false;
+        try { player.pause(); } catch (e) {}
+        tool.classList.remove("open");
+        $("adminPanel").style.display = "none";
+        gate.style.display = "";
+        if (msg) zxMsg(msg);
+        window.scrollTo(0, 0);
+      }
+      var tabLogin = $("authTabLogin"), tabRegister = $("authTabRegister");
+      function zxTab(which) {
+        tabLogin.classList.toggle("on", which === "login");
+        tabRegister.classList.toggle("on", which === "register");
+        $("loginForm").style.display = which === "login" ? "" : "none";
+        $("registerForm").style.display = which === "register" ? "" : "none";
+        zxMsg("");
+      }
+      tabLogin.addEventListener("click", function () { zxTab("login"); });
+      tabRegister.addEventListener("click", function () { zxTab("register"); });
+      function zxTerms(open) { $("termsModal").style.display = open ? "" : "none"; }
+      $("termsLink").addEventListener("click", function (ev) { ev.preventDefault(); zxTerms(true); });
+      $("termsLink2").addEventListener("click", function (ev) { ev.preventDefault(); zxTerms(true); });
+      $("termsClose").addEventListener("click", function () { zxTerms(false); });
+      $("termsModal").addEventListener("click", function (ev) { if (ev.target === $("termsModal")) zxTerms(false); });
+      $("loginForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        zxMsg("Conectando con el servidor… puede tardar unos segundos la primera vez.");
+        zxApi("/auth/login", { method: "POST", body: { email: $("loginEmail").value, password: $("loginPass").value, fp: zxFp() } }, function (err, status, j) {
+          if (err || !j) { zxMsg("No se pudo conectar con el servidor. Inténtalo de nuevo."); return; }
+          if (!j.ok) { zxMsg(j.error || "No se pudo entrar."); return; }
+          ZX.token = j.token; zxEnter(j.user);
+        });
+      });
+      $("registerForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!$("regTerms").checked) { zxMsg("Debes aceptar los Términos de Uso y Condiciones para crear tu cuenta."); return; }
+        zxMsg("Creando tu cuenta…");
+        zxApi("/auth/register", { method: "POST", body: { name: $("regName").value, email: $("regEmail").value, password: $("regPass").value, terms: $("regTerms").checked, fp: zxFp() } }, function (err, status, j) {
+          if (err || !j) { zxMsg("No se pudo conectar con el servidor. Inténtalo de nuevo."); return; }
+          if (!j.ok) { zxMsg(j.error || "No se pudo crear la cuenta."); return; }
+          if (j.status === "active") { zxTab("login"); zxMsg("Cuenta de administrador creada. Ya puedes entrar con tu correo y contraseña."); }
+          else zxMsg("Cuenta creada. Queda pendiente de aprobación del administrador; te avisará cuando puedas entrar.");
+        });
+      });
+      $("lockBtn").addEventListener("click", function () {
+        zxApi("/auth/logout", { method: "POST" }, function () {});
+        zxLeave("");
+      });
+      /* ---- Panel admin ---- */
+      function zxAdminLoad() {
+        var box = $("adminUsers");
+        box.textContent = "Cargando…";
+        zxApi("/admin/users", {}, function (err, status, j) {
+          if (err || !j || !j.ok) { box.textContent = "No se pudo cargar la lista."; return; }
+          zxBadge(j.users.filter(function (x) { return x.status === "pending"; }).length);
+          if (!j.users.length) { box.textContent = "Todavía no hay cuentas."; return; }
+          var html = "<table><tr><th>Usuario</th><th>Estado</th><th>Plan</th><th>Uso y señales</th><th></th></tr>";
+          j.users.forEach(function (u) {
+            var pi = u.plan_info || {};
+            var planTxt = pi.effective === "owner" ? "Dueño" : pi.effective === "pro" ? ("Pro" + (pi.pro_until ? " hasta " + new Date(pi.pro_until * 1000).toLocaleDateString("es") : " (manual)")) : "Free";
+            var uso = pi.unlimited ? "Ilimitado" : ((pi.clips_used || 0) + "/" + (pi.clips_limit || 10) + " clips · " + (pi.trial_days_left != null ? pi.trial_days_left + " días de prueba" : ""));
+            var flags = (u.flags || []).map(function (f) { return "⚠ " + f; }).join("<br />");
+            if (u.subscription) uso += "<br />💳 Suscripción PayPal " + (u.subscription.period === "yearly" ? "anual" : "mensual") + ": " + (u.subscription.id || "") + " (" + u.subscription.status + ")";
+            html += "<tr><td><strong>" + u.name + "</strong><br />" + u.email + (u.role === "admin" ? " · ADMIN" : "") + "</td>" +
+              "<td>" + (u.status === "active" ? "Activo" : u.status === "pending" ? "Pendiente" : "Suspendido") + "</td>" +
+              "<td>" + planTxt + "</td>" +
+              "<td>" + uso + (u.reg_ip ? "<br />IP: " + u.reg_ip : "") + (flags ? "<br />" + flags : "") + "</td><td class='u-actions'>" +
+              (u.status !== "active" ? "<button data-act='approve' data-id='" + u.id + "'>Aprobar</button>" : "") +
+              (u.status === "active" && u.role !== "admin" ? "<button data-act='suspend' data-id='" + u.id + "'>Suspender</button>" : "") +
+              (u.plan !== "pro" && u.role !== "admin" ? "<button data-act='plan-pro' data-id='" + u.id + "'>Dar Pro</button>" : "") +
+              (u.role !== "admin" ? "<button data-act='pro-month' data-id='" + u.id + "'>Pro mes $9.99</button>" : "") +
+              (u.role !== "admin" ? "<button data-act='pro-year' data-id='" + u.id + "'>Pro año $100</button>" : "") +
+              (u.plan === "pro" ? "<button data-act='plan-free' data-id='" + u.id + "'>Quitar Pro</button>" : "") +
+              (u.role !== "admin" ? "<button data-act='delete' data-id='" + u.id + "'>Eliminar</button>" : "") +
+              "</td></tr>";
+          });
+          box.innerHTML = html + "</table>";
+          box.querySelectorAll("button[data-act]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var act = b.getAttribute("data-act"), id = b.getAttribute("data-id"), body = {};
+              if (act === "plan-pro") { body = { action: "plan", plan: "pro" }; }
+              else if (act === "plan-free") { body = { action: "revoke_pro" }; }
+              else if (act === "pro-month") { body = { action: "activate_pro", period: "monthly" }; }
+              else if (act === "pro-year") { body = { action: "activate_pro", period: "yearly" }; }
+              else body = { action: act };
+              if (act === "delete" && !window.confirm("¿Eliminar esta cuenta?")) return;
+              zxApi("/admin/users/" + id + "/action", { method: "POST", body: body }, function () { zxAdminLoad(); });
+            });
+          });
+        });
+      }
+      function zxPlansShow() {
+        $("plansPanel").style.display = "";
+        zxPaypalLoad();
+        zxApi("/billing/plans", {}, function (err, status, j) {
+          if (err || !j || !j.ok) { $("plansState").textContent = "No se pudieron cargar los planes. Reintenta en unos segundos."; return; }
+          ZX.paypal = j.pro;
+          var pi = j.plan || {};
+          $("plansState").textContent = (pi.effective === "pro" || pi.effective === "owner")
+            ? "Ya tienes Pro: clips ilimitados. ¡Gracias por tu apoyo!"
+            : "Tu plan Free incluye 7 días y 10 clips. Con Pro creas clips ilimitados, sin límite de días.";
+        });
+        $("plansPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      $("plansBtn").addEventListener("click", function () {
+        var p = $("plansPanel");
+        if (p.style.display === "none") zxPlansShow(); else p.style.display = "none";
+      });
+      function zxPay(period) {
+        if (ZX.paypal && ZX.paypal[period]) { window.open(ZX.paypal[period].url, "_blank"); return; }
+        zxApi("/billing/plans", {}, function (err, status, j) {
+          if (!err && j && j.ok && j.pro[period]) { ZX.paypal = j.pro; window.open(j.pro[period].url, "_blank"); }
+        });
+      }
+      $("payMonthlyLink").addEventListener("click", function (ev) { ev.preventDefault(); zxPay("monthly"); });
+      $("payYearlyLink").addEventListener("click", function (ev) { ev.preventDefault(); zxPay("yearly"); });
+      var ppRendered = false;
+      function zxPaypalButtons() {
+        if (ppRendered || !window.paypal || !window.paypal.Buttons) return;
+        ppRendered = true;
+        function mkBtn(container, planId, periodo, etiqueta) {
+          window.paypal.Buttons({
+            style: { shape: "pill", color: "gold", layout: "horizontal", label: "subscribe" },
+            createSubscription: function (data, actions) {
+              return actions.subscription.create({ plan_id: planId });
+            },
+            onApprove: function (data, actions) {
+              zxApi("/billing/subscription", { method: "POST", body: { subscription_id: data.subscriptionID, period: periodo } }, function () {});
+              $("plansState").textContent = "¡Suscripción Pro " + etiqueta + " creada en PayPal! En cuanto se confirme el primer pago, tu cuenta pasa a Pro. Tu ID de suscripción: " + data.subscriptionID;
+              window.alert("¡Gracias por suscribirte a Zeux Clip Pro! Tu suscripción quedó creada y tu cuenta se activa en cuanto confirmemos el primer pago en PayPal.");
+            },
+            onError: function () {
+              $("plansState").textContent = "PayPal no pudo abrir el pago. Usa el enlace alternativo de la tarjeta.";
+            }
+          }).render(container);
+        }
+        mkBtn("#paypal-button-container-P-25327132NB599113YNMJRM2A", "P-25327132NB599113YNMJRM2A", "monthly", "mensual");
+        mkBtn("#paypal-button-container-P-7CM73496XU310613VNMJROZA", "P-7CM73496XU310613VNMJROZA", "yearly", "anual");
+      }
+      function zxPaypalLoad() {
+        if (window.paypal && window.paypal.Buttons) { zxPaypalButtons(); return; }
+        if (document.getElementById("ppSdk")) return;
+        var sc = document.createElement("script");
+        sc.id = "ppSdk";
+        sc.src = "https://www.paypal.com/sdk/js?client-id=BAAHr85sQ-90VoqWq0rf9lwkIuMK4oaB7FPD9KD0ZAmD9gpNhm4EDHkk6RMzH_WmyS_kEUy9lWQZwGANvY&vault=true&intent=subscription";
+        sc.setAttribute("data-sdk-integration-source", "button-factory");
+        sc.onload = zxPaypalButtons;
+        document.head.appendChild(sc);
+      }
+      $("adminBtn").addEventListener("click", function () {
+        var p = $("adminPanel");
+        var show = p.style.display === "none";
+        p.style.display = show ? "" : "none";
+        if (show) zxAdminLoad();
+      });
+      $("adminRefresh").addEventListener("click", zxAdminLoad);
+      $("nuBtn").addEventListener("click", function () {
+        var m = $("nuMsg");
+        m.textContent = "Creando…"; m.classList.add("show");
+        zxApi("/admin/users", { method: "POST", body: { name: $("nuName").value, email: $("nuEmail").value, password: $("nuPass").value, plan: $("nuPlan").value } }, function (err, status, j) {
+          if (err || !j) { m.textContent = "No se pudo conectar con el servidor."; return; }
+          if (!j.ok) { m.textContent = j.error || "No se pudo crear."; return; }
+          m.textContent = "Usuario creado y activo: " + j.user.email + ". Ya puede entrar con esa contraseña.";
+          $("nuName").value = ""; $("nuEmail").value = ""; $("nuPass").value = "";
+          zxAdminLoad();
+        });
+      });
+      setInterval(function () {
+        if (S.unlocked && ZX.user && ZX.user.role === "admin" && ZX.token) {
+          zxApi("/auth/me", {}, function (err, status, j) { if (!err && j && j.ok) zxBadge(j.user.pending_count || 0); });
+        }
+      }, 60000);
+      /* Sesión guardada: validar y entrar directo */
+      if (ZX.token) {
+        zxApi("/auth/me", {}, function (err, status, j) {
+          if (!err && j && j.ok) zxEnter(j.user);
+          else { ZX.token = ""; zxSave(); }
+        });
+      }
+      /* Despertar el servidor desde que la página abre (la primera vez tarda) */
+      setTimeout(function () {
+        try { fetch(ZX.base() + "/health", { cache: "no-store" }).catch(function () {}); } catch (e) {}
+      }, 100);
+
+      /* ================= Tabs de fuente ================= */
+      var tabs = { file: $("tab-file"), link: $("tab-link"), live: $("tab-live") };
+      var panes = { file: $("pane-file"), link: $("pane-link"), live: $("pane-live") };
+      function selectTab(name) {
+        Object.keys(tabs).forEach(function (k) {
+          tabs[k].setAttribute("aria-selected", k === name ? "true" : "false");
+          panes[k].classList.toggle("active", k === name);
+        });
+      }
+      Object.keys(tabs).forEach(function (k) {
+        tabs[k].addEventListener("click", function () { selectTab(k); });
+      });
+
+      /* ================= Progreso de fuente ================= */
+      var srcStatus = $("srcStatus");
+      var srcParts = { bar: $("srcStatusBar"), pct: $("srcStatusPct"), lbl: $("srcStatusLbl") };
+      var srcTimer = null, srcTarget = 0;
+      function srcProgressStart(label) {
+        srcStatus.classList.add("show");
+        showMsg($("srcError"), "");
+        setProgress(srcParts, 2, label);
+        srcTarget = 2;
+        if (srcTimer) clearInterval(srcTimer);
+        srcTimer = setInterval(function () {
+          var cur = parseInt(srcParts.pct.textContent, 10) || 0;
+          if (cur < srcTarget) setProgress(srcParts, Math.min(srcTarget, cur + 3));
+        }, 90);
+      }
+      function srcProgressTo(pct, label) { srcTarget = pct; if (label) srcParts.lbl.textContent = label; }
+      function srcProgressDone(label) {
+        if (srcTimer) clearInterval(srcTimer);
+        setProgress(srcParts, 100, label || "Listo");
+        setTimeout(function () { srcStatus.classList.remove("show"); }, 900);
+      }
+      function srcProgressFail(msg) {
+        if (srcTimer) clearInterval(srcTimer);
+        srcStatus.classList.remove("show");
+        showMsg($("srcError"), msg, "err");
+      }
+
+      /* ================= Carga de fuente ================= */
+      function resetSuggestions() {
+        $("suggGrid").innerHTML = "";
+        $("autoEmpty").classList.remove("hidden");
+      }
+      function setSource(url, opts) {
+        opts = opts || {};
+        S.sourceType = opts.type || "link";
+        S.live = !!opts.live;
+        S.fileBlob = opts.file || null;
+        if (S.objectUrl) { try { URL.revokeObjectURL(S.objectUrl); } catch (e) {} S.objectUrl = null; }
+        if (opts.file) { S.objectUrl = url; }
+        player.removeAttribute("src");
+        player.load();
+        player.src = url;
+        player.classList.remove("hidden");
+        $("stageEmpty").classList.add("hidden");
+        $("liveBadge").classList.toggle("show", S.live);
+        $("srcMeta").classList.remove("show");
+        $("srcName").textContent = opts.name || "Video";
+        resetSuggestions();
+        S.cues = [];
+        S.jobId = null;
+        S.autoCues = null;
+        S.autoRange = null;
+        renderCues();
+        updateLiveUI();
+      }
+
+      player.addEventListener("loadedmetadata", function () {
+        S.duration = player.duration;
+        var liveStream = !isFinite(S.duration);
+        if (liveStream) { S.live = true; }
+        if (!S.live) {
+          S.start = 0;
+          S.end = Math.min(S.duration, Math.max(15, Math.min(60, S.duration)));
+          syncTimelineControls();
+          buildFilmstrip();
+          $("autoAnalyzeBtn").disabled = false;
+          $("autoEmpty").classList.remove("hidden");
+        }
+        $("srcDetails").textContent = S.live
+          ? "Transmisión en vivo conectada"
+          : "Duración total: " + fmt(S.duration) + (player.videoWidth ? " · " + player.videoWidth + "×" + player.videoHeight : "");
+        $("previewSegBtn").disabled = S.live;
+        $("generateBtn").disabled = S.live || S.generating;
+        $("recordLiveBtn").classList.toggle("hidden", !S.live);
+        $("generateBtn").classList.toggle("hidden", S.live);
+        $("genHint").textContent = S.live
+          ? "Cuando quieras, pulsa «Grabar el momento»."
+          : "Tramo listo: ajusta subtítulos y formato, y genera el clip.";
+        updateLiveUI();
+        srcProgressTo(82, "Preparando la vista previa…");
+      });
+      player.addEventListener("canplay", function () {
+        if (srcStatus.classList.contains("show")) srcProgressDone("Análisis completo");
+        capturePoster();
+      });
+      player.addEventListener("error", function () {
+        if (!player.getAttribute("src")) return;
+        srcProgressFail("No se pudo leer ese video. Si es un enlace directo, debe apuntar a un archivo de video (MP4 o WebM) y permitir la lectura desde el navegador; si persiste, sube el archivo en la pestaña «Subir archivo».");
+      });
+
+      function capturePoster() {
+        try {
+          var c = $("thumbCanvas"), ctx = c.getContext("2d");
+          if (!player.videoWidth) return;
+          ctx.drawImage(player, 0, 0, c.width, c.height);
+          $("srcThumb").src = c.toDataURL("image/jpeg", 0.7);
+          $("srcMeta").classList.add("show");
+        } catch (e) { /* miniatura opcional */ }
+      }
+
+      /* ---- Archivo ---- */
+      var fileInput = $("fileInput"), dropzone = $("dropzone");
+      $("pickBtn").addEventListener("click", function () { fileInput.click(); });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
+      });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("drag"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove("drag"); });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) loadFile(f);
+      });
+      function loadFile(file) {
+        if (!/^video\//.test(file.type) && !/\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name)) {
+          showMsg($("srcError"), "Ese archivo no parece un video. Elige un MP4, WebM o MOV.", "err");
+          return;
+        }
+        srcProgressStart("Leyendo el archivo…");
+        srcProgressTo(45, "Leyendo el archivo…");
+        var url = URL.createObjectURL(file);
+        setSource(url, { type: "file", file: file, name: file.name });
+        srcProgressTo(65, "Cargando la vista previa…");
+      }
+
+      /* ---- Enlace ---- */
+      var ZEUX_BACKEND = "https://zeux-clip-backend.onrender.com";
+      function isPageLink(url) {
+        return /(youtube\.com|youtu\.be|facebook\.com|fb\.watch)/i.test(url);
+      }
+      var ZEUX_BACKEND = "https://zeux-clip-backend.onrender.com";
+      function loadViaBackend(url) { loadViaBackendNow(url); }
+      function loadViaBackendNow(url) {
+        srcProgressStart("Conectando con el servidor de Zeux Clip…");
+        srcProgressTo(12, "Conectando con el servidor de Zeux Clip…");
+        fetch(ZEUX_BACKEND + "/info?url=" + encodeURIComponent(url), { headers: ZX.token ? { "Authorization": "Bearer " + ZX.token } : {} })
+          .then(function (r) { return r.json(); })
+          .then(function (info) {
+            if (info && !info.ok && info.error && info.error.indexOf("Inicia sesión") === 0) {
+              srcProgressStop();
+              zxLeave("Tu sesión venció o tu cuenta no está activa. Entra de nuevo para seguir.");
+              return;
+            }
+            if (!info || !info.ok) throw new Error("info");
+            srcProgressTo(25, "Video encontrado: " + (info.title || "sin título"));
+            zxApi("/fetch-start", { method: "POST", body: { url: url } }, function (err, status, j) {
+              if (err || !j || !j.ok) {
+                if (status === 402 && j) {
+                  srcProgressFail(j.error || "Ya no te quedan clips gratuitos.");
+                  if (j.plan && ZX.user) { ZX.user.plan_info = j.plan; zxSave(); $("userChip").textContent = ZX.user.name + " · " + zxPlanText(ZX.user); }
+                  zxPlansShow();
+                  return;
+                }
+                srcProgressFail("El servidor no pudo iniciar la descarga. Inténtalo de nuevo."); return;
+              }
+              zxPollJob(j.job, info);
+            });
+          })
+          .catch(function () { srcProgressFail("El servidor de Zeux Clip no respondió. Espera unos segundos e inténtalo de nuevo."); });
+      }
+      function zxPollJob(jobId, info) {
+        var lastPct = -1;
+        var timer = setInterval(function () {
+          zxApi("/fetch-status?job=" + encodeURIComponent(jobId), {}, function (err, status, j) {
+            if (err || !j || !j.ok) return;
+            if (j.status === "error") {
+              clearInterval(timer);
+              srcProgressFail("El servidor no pudo descargar ese video. Verifica el enlace e inténtalo de nuevo.");
+              return;
+            }
+            var pct = 25 + Math.round((j.pct || 0) * 0.6);
+            if (pct !== lastPct) {
+              lastPct = pct;
+              srcProgressTo(pct, (j.phase || "Descargando el video…") + " " + Math.round(j.pct || 0) + "%");
+            }
+            if (j.status === "done") {
+              clearInterval(timer);
+              srcProgressTo(88, "Trayendo el video a tu navegador…");
+              zxFetchFile(jobId, info);
+            }
+          });
+        }, 2000);
+      }
+      function zxFetchFile(jobId, info) {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", ZEUX_BACKEND + "/fetch-file?job=" + encodeURIComponent(jobId), true);
+        if (ZX.token) xhr.setRequestHeader("Authorization", "Bearer " + ZX.token);
+        xhr.responseType = "blob";
+        xhr.onprogress = function (e) {
+          if (e.lengthComputable && e.total > 0) srcProgressTo(88 + Math.round((e.loaded / e.total) * 10), "Trayendo el video a tu navegador…");
+          else srcProgressTo(93, "Trayendo el video a tu navegador…");
+        };
+        xhr.onload = function () {
+          if (xhr.status !== 200) { srcProgressFail("El servidor no pudo entregar el video. Inténtalo de nuevo."); return; }
+          var blobUrl = URL.createObjectURL(xhr.response);
+          setSource(blobUrl, { type: "link", name: info.title || "Video", file: xhr.response });
+          S.jobId = jobId;
+          srcProgressTo(95, "Cargando la vista previa…");
+        };
+        xhr.onerror = function () { srcProgressFail("El servidor de Zeux Clip no respondió. Inténtalo de nuevo."); };
+        xhr.send();
+      }
+      $("analyzeBtn").addEventListener("click", function () {
+        var url = ($("linkInput").value || "").trim();
+        if (!url) { showMsg($("srcError"), "Pega primero el enlace del video.", "err"); return; }
+        if (isPageLink(url)) { loadViaBackend(url); return; }
+        srcProgressStart("Conectando con el enlace…");
+        srcProgressTo(30, "Conectando con el enlace…");
+        setSource(url, { type: "link", name: url.split("/").pop().split("?")[0] || "Video por enlace" });
+        srcProgressTo(55, "Leyendo los datos del video…");
+      });
+
+      /* ---- En vivo ---- */
+      $("liveBtn").addEventListener("click", function () {
+        var url = ($("liveInput").value || "").trim();
+        if (!url) { showMsg($("srcError"), "Pega primero el enlace de la transmisión.", "err"); return; }
+        if (isPageLink(url)) { loadViaBackend(url); return; }
+        srcProgressStart("Conectando con la transmisión…");
+        srcProgressTo(35, "Conectando con la transmisión…");
+        setSource(url, { type: "live", live: true, name: "Transmisión en vivo" });
+        srcProgressTo(60, "Esperando la señal…");
+      });
+
+      function updateLiveUI() {
+        var live = S.live;
+        $("livePanel").classList.toggle("hidden", !live);
+        $("manualPanel").classList.toggle("hidden", live);
+        $("autoPanel").classList.toggle("hidden", live || S.mode !== "auto");
+        if (live) { $("modeAutoBtn").setAttribute("aria-pressed", "false"); $("modeManualBtn").setAttribute("aria-pressed", "true"); S.mode = "manual"; }
+      }
+      document.querySelectorAll(".live-dur").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll(".live-dur").forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          S.liveDur = parseInt(b.getAttribute("data-livedur"), 10) || 30;
+        });
+      });
+
+      /* ================= Formato ================= */
+      document.querySelectorAll("[data-format]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-format]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          S.format = b.getAttribute("data-format");
+          $("stageBox").classList.toggle("vertical", S.format === "vertical");
+        });
+      });
+      $("stageBox").classList.add("vertical");
+
+      /* ================= Línea de tiempo ================= */
+      var rangeStart = $("rangeStart"), rangeEnd = $("rangeEnd");
+      function syncTimelineControls() {
+        rangeStart.max = S.duration; rangeEnd.max = S.duration;
+        rangeStart.step = 0.1; rangeEnd.step = 0.1;
+        rangeStart.value = S.start; rangeEnd.value = S.end;
+        $("startInput").value = fmt(S.start);
+        $("endInput").value = fmt(S.end);
+        $("durLabel").textContent = fmt(S.end - S.start);
+        var pctS = S.duration ? (S.start / S.duration) * 100 : 0;
+        var pctE = S.duration ? (S.end / S.duration) * 100 : 100;
+        var fill = $("tlFill");
+        fill.style.left = pctS + "%";
+        fill.style.width = Math.max(0, pctE - pctS) + "%";
+        rangeStart.style.zIndex = (S.start > S.duration - (S.end - S.start)) ? 5 : 3;
+        rangeEnd.style.zIndex = 4;
+        if (S.subsOn && $("transcript").value.trim()) buildCues(false);
+        updateOverlay();
+      }
+      function setRange(start, end) {
+        if (!S.duration) return;
+        start = clamp(start, 0, S.duration);
+        end = clamp(end, 0, S.duration);
+        if (end - start < 1) {
+          if (start === S.start) end = start + 1; else start = end - 1;
+        }
+        S.start = clamp(start, 0, S.duration - 0.5);
+        S.end = clamp(end, S.start + 0.5, S.duration);
+        syncTimelineControls();
+      }
+      rangeStart.addEventListener("input", function () { setRange(parseFloat(rangeStart.value), S.end); });
+      rangeEnd.addEventListener("input", function () { setRange(S.start, parseFloat(rangeEnd.value)); });
+      $("startInput").addEventListener("change", function () {
+        var v = parseTime($("startInput").value);
+        if (v != null) setRange(v, S.end); else $("startInput").value = fmt(S.start);
+      });
+      $("endInput").addEventListener("change", function () {
+        var v = parseTime($("endInput").value);
+        if (v != null) setRange(S.start, v); else $("endInput").value = fmt(S.end);
+      });
+      document.querySelectorAll("[data-nudge]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var parts = b.getAttribute("data-nudge").split(",");
+          var d = parseFloat(parts[1]);
+          if (parts[0] === "start") setRange(S.start + d, S.end); else setRange(S.start, S.end + d);
+        });
+      });
+      document.querySelectorAll("[data-quick]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var d = parseFloat(b.getAttribute("data-quick"));
+          setRange(S.start, S.start + d);
+          try { player.currentTime = S.start; } catch (e) {}
+        });
+      });
+      $("previewSegBtn").addEventListener("click", function () {
+        if (!S.duration) return;
+        S.previewing = true;
+        player.currentTime = S.start;
+        player.play();
+      });
+      player.addEventListener("timeupdate", function () {
+        if (S.previewing && !S.live && player.currentTime >= S.end) {
+          player.pause();
+          S.previewing = false;
+        }
+        updateOverlay();
+      });
+      player.addEventListener("pause", function () { S.previewing = false; });
+
+      /* ---- Tira de miniaturas ---- */
+      function buildFilmstrip() {
+        var strip = $("filmstrip");
+        strip.innerHTML = "";
+        strip.classList.remove("empty");
+        var tv = $("thumbVideo");
+        var src = player.currentSrc || player.src;
+        if (!src || !S.duration) { strip.classList.add("empty"); return; }
+        var N = 8, times = [], i;
+        for (i = 0; i < N; i++) times.push((S.duration * (i + 0.5)) / N);
+        var idx = 0;
+        function next() {
+          if (idx >= N) return;
+          tv.currentTime = times[idx];
+        }
+        tv.onseeked = function () {
+          try {
+            var c = $("thumbCanvas"), ctx = c.getContext("2d");
+            ctx.drawImage(tv, 0, 0, c.width, c.height);
+            var img = document.createElement("img");
+            img.src = c.toDataURL("image/jpeg", 0.6);
+            img.alt = "";
+            strip.appendChild(img);
+          } catch (e) {}
+          idx++;
+          if (idx < N) next(); else tv.onseeked = null;
+        };
+        tv.onerror = function () { strip.classList.add("empty"); };
+        if (tv.src !== src) tv.src = src; else next();
+        tv.addEventListener("loadedmetadata", function h() { tv.removeEventListener("loadedmetadata", h); next(); });
+        if (tv.readyState >= 1) next();
+      }
+      function thumbAt(time, cb) {
+        var tv = $("thumbVideo");
+        var src = player.currentSrc || player.src;
+        if (!src) { cb(null); return; }
+        var done = false;
+        function finish(url) { if (!done) { done = true; tv.onseeked = null; cb(url); } }
+        tv.onseeked = function () {
+          try {
+            var c = $("thumbCanvas"), ctx = c.getContext("2d");
+            ctx.drawImage(tv, 0, 0, c.width, c.height);
+            finish(c.toDataURL("image/jpeg", 0.65));
+          } catch (e) { finish(null); }
+        };
+        tv.onerror = function () { finish(null); };
+        if (tv.src !== src) { tv.src = src; tv.addEventListener("loadedmetadata", function h() { tv.removeEventListener("loadedmetadata", h); tv.currentTime = time; }); }
+        else tv.currentTime = time;
+        setTimeout(function () { finish(null); }, 4000);
+      }
+
+      /* ================= Modo manual / automático ================= */
+      function setMode(m) {
+        S.mode = m;
+        $("modeManualBtn").setAttribute("aria-pressed", m === "manual" ? "true" : "false");
+        $("modeAutoBtn").setAttribute("aria-pressed", m === "auto" ? "true" : "false");
+        if (!S.live) {
+          $("manualPanel").classList.toggle("hidden", m !== "manual");
+          $("autoPanel").classList.toggle("hidden", m !== "auto");
+        }
+      }
+      $("modeManualBtn").addEventListener("click", function () { setMode("manual"); });
+      $("modeAutoBtn").addEventListener("click", function () { setMode("auto"); });
+
+      /* ---- Análisis de momentos (audio) ---- */
+      var autoParts = { bar: $("autoStatusBar"), pct: $("autoStatusPct"), lbl: $("autoStatusLbl") };
+      $("autoAnalyzeBtn").addEventListener("click", function () {
+        if (!S.fileBlob && S.sourceType !== "file") {
+          showMsg($("autoError"), "Los clips automáticos necesitan el archivo del video para revisar su audio. Sube el video en la pestaña «Subir archivo» y vuelve a intentarlo.", "err");
+          return;
+        }
+        if (S.duration > 1500) {
+          showMsg($("autoError"), "Ese video es muy largo para buscar los momentos automáticamente en este equipo. Usa el modo «Punto específico» para elegir tu tramo.", "err");
+          return;
+        }
+        showMsg($("autoError"), "");
+        $("autoStatus").classList.add("show");
+        setProgress(autoParts, 4, "Leyendo el audio del video…");
+        var btn = $("autoAnalyzeBtn");
+        btn.disabled = true;
+        var file = S.fileBlob;
+        file.arrayBuffer().then(function (buf) {
+          setProgress(autoParts, 22, "Decodificando el audio…");
+          var AC = window.AudioContext || window.webkitAudioContext;
+          var ctx = new AC();
+          return ctx.decodeAudioData(buf).then(function (audio) {
+            setProgress(autoParts, 55, "Buscando los momentos con más energía…");
+            return { ctx: ctx, audio: audio };
+          });
+        }).then(function (res) {
+          var audio = res.audio;
+          var data = audio.getChannelData(0);
+          var sr = audio.sampleRate;
+          var totalSec = Math.floor(audio.duration);
+          var rms = [];
+          var s, i, sum, n;
+          for (s = 0; s < totalSec; s++) {
+            sum = 0; n = 0;
+            var from = s * sr, to = Math.min(data.length, from + sr);
+            for (i = from; i < to; i += 16) { sum += data[i] * data[i]; n++; }
+            rms.push(n ? Math.sqrt(sum / n) : 0);
+          }
+          setProgress(autoParts, 78, "Eligiendo las mejores propuestas…");
+          var peaks = [];
+          for (s = 2; s < totalSec - 2; s++) {
+            var win = (rms[s - 2] + rms[s - 1] + rms[s] + rms[s + 1] + rms[s + 2]) / 5;
+            peaks.push({ t: s, v: win });
+          }
+          peaks.sort(function (a, b) { return b.v - a.v; });
+          var chosen = [];
+          for (i = 0; i < peaks.length && chosen.length < 6; i++) {
+            var p = peaks[i];
+            var far = true;
+            for (var j = 0; j < chosen.length; j++) if (Math.abs(chosen[j].t - p.t) < 35) { far = false; break; }
+            if (far && p.v > 0.01) chosen.push(p);
+          }
+          chosen.sort(function (a, b) { return a.t - b.t; });
+          var maxV = peaks.length ? peaks[0].v : 1;
+          var sugg = chosen.map(function (p, k) {
+            var len = 30;
+            var st = clamp(p.t - 8, 0, Math.max(0, S.duration - len));
+            var en = Math.min(S.duration, st + len);
+            var ratio = maxV ? p.v / maxV : 0;
+            var why = ratio > 0.8 ? "Pico de volumen: el momento más fuerte del video."
+              : ratio > 0.55 ? "Volumen alto sostenido: reacción, aplausos o énfasis."
+              : "Habla continua con buena energía.";
+            return { start: st, end: en, why: why };
+          });
+          if (!sugg.length) {
+            var step = Math.max(30, S.duration / 4);
+            for (var k2 = 0; k2 < Math.min(4, Math.floor(S.duration / 30)); k2++) {
+              var st2 = clamp(k2 * step + 5, 0, Math.max(0, S.duration - 30));
+              sugg.push({ start: st2, end: Math.min(S.duration, st2 + 30), why: "Momento destacado del video." });
+            }
+          }
+          setProgress(autoParts, 100, "Propuestas listas");
+          setTimeout(function () { $("autoStatus").classList.remove("show"); }, 800);
+          btn.disabled = false;
+          renderSuggestions(sugg);
+          try { res.ctx.close(); } catch (e) {}
+        }).catch(function () {
+          $("autoStatus").classList.remove("show");
+          btn.disabled = false;
+          showMsg($("autoError"), "No se pudo revisar el audio de ese archivo. Puedes seguir con el modo «Punto específico».", "err");
+        });
+      });
+
+      function renderSuggestions(list) {
+        var grid = $("suggGrid");
+        grid.innerHTML = "";
+        $("autoEmpty").classList.toggle("hidden", list.length > 0);
+        list.forEach(function (sg) {
+          var card = document.createElement("div");
+          card.className = "sugg";
+          var img = document.createElement("img");
+          img.alt = "Miniatura del momento " + fmt(sg.start);
+          card.appendChild(img);
+          thumbAt(sg.start + 1, function (url) { if (url) img.src = url; });
+          var body = document.createElement("div");
+          body.className = "sugg-body";
+          var time = document.createElement("div");
+          time.className = "sugg-time";
+          time.textContent = fmt(sg.start) + " – " + fmt(sg.end);
+          var why = document.createElement("div");
+          why.className = "sugg-why";
+          why.textContent = sg.why;
+          var btns = document.createElement("div");
+          btns.className = "sugg-btns";
+          var scrollToGen = function () {
+            window.scrollTo({ top: $("h-gen").getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" });
+          };
+          var withSubs = document.createElement("button");
+          withSubs.type = "button";
+          withSubs.className = "btn-accent";
+          withSubs.textContent = "Con subtítulos";
+          withSubs.addEventListener("click", function () {
+            setRange(sg.start, sg.end);
+            setSubs(true);
+            if (S.jobId) {
+              var covered = !!(S.autoCues && S.autoRange && Math.abs(S.autoRange.start - sg.start) < 0.6 && Math.abs(S.autoRange.end - sg.end) < 0.6);
+              if (covered) {
+                buildCues(false);
+                scrollToGen();
+                generateClip();
+                return;
+              }
+              withSubs.disabled = true;
+              noSubs.disabled = true;
+              showMsg($("autoError"), "Generando los subtítulos de este momento…", "ok");
+              zxApi("/transcribe", { method: "POST", body: { job: S.jobId, start: sg.start, end: sg.end } }, function (err, status, j) {
+                withSubs.disabled = false;
+                noSubs.disabled = false;
+                if (err || !j || !j.ok) {
+                  showMsg($("autoError"), (j && j.error) ? j.error : "No se pudieron generar los subtítulos de este momento. Inténtalo de nuevo o crea el clip sin subtítulos.", "err");
+                  return;
+                }
+                if (!j.cues || !j.cues.length) {
+                  showMsg($("autoError"), "No se escuchó voz clara en ese momento. Prueba con otro momento o crea el clip sin subtítulos.", "err");
+                  return;
+                }
+                showMsg($("autoError"), "");
+                zxApplyTranscribe(j, sg.start, sg.end);
+                buildCues(false);
+                scrollToGen();
+                generateClip();
+              });
+              return;
+            }
+            if (($("transcript").value || "").trim()) {
+              buildCues(false);
+              scrollToGen();
+              generateClip();
+            } else {
+              showMsg($("autoError"), "Para este clip con subtítulos, primero escribe o dicta el texto en el Paso 3; o créalo «Sin subtítulos».", "err");
+            }
+          });
+          var noSubs = document.createElement("button");
+          noSubs.type = "button";
+          noSubs.className = "btn-ghost";
+          noSubs.textContent = "Sin subtítulos";
+          noSubs.addEventListener("click", function () {
+            setRange(sg.start, sg.end);
+            S.genSubsOff = true;
+            scrollToGen();
+            generateClip();
+          });
+          var drop = document.createElement("button");
+          drop.type = "button";
+          drop.className = "btn-ghost";
+          drop.textContent = "Descartar";
+          drop.addEventListener("click", function () { card.remove(); });
+          btns.appendChild(withSubs);
+          btns.appendChild(noSubs);
+          btns.appendChild(drop);
+          body.appendChild(time);
+          body.appendChild(why);
+          body.appendChild(btns);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+      }
+
+      /* ================= Subtítulos ================= */
+      var overlay = $("subOverlay");
+      $("subsOnBtn").addEventListener("click", function () { setSubs(true); });
+      $("subsOffBtn").addEventListener("click", function () { setSubs(false); });
+      function setSubs(on) {
+        S.subsOn = on;
+        $("subsOnBtn").setAttribute("aria-pressed", on ? "true" : "false");
+        $("subsOffBtn").setAttribute("aria-pressed", on ? "false" : "true");
+        $("subsBody").style.opacity = on ? "1" : ".45";
+        $("subsBody").style.pointerEvents = on ? "auto" : "none";
+        overlay.style.display = on ? "" : "none";
+        if (on) updateOverlay();
+      }
+      function splitLines(text) {
+        var raw = (text || "").replace(/\s+/g, " ").trim();
+        if (!raw) return [];
+        var byLine = (text || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+        var lines = byLine.length > 1 ? byLine : (raw.match(/[^.!?…]+[.!?…]*/g) || [raw]).map(function (x) { return x.trim(); }).filter(Boolean);
+        var out = [];
+        lines.forEach(function (ln) {
+          while (ln.length > 42) {
+            var cut = ln.lastIndexOf(" ", 42);
+            if (cut < 12) cut = 42;
+            out.push(ln.slice(0, cut).trim());
+            ln = ln.slice(cut).trim();
+          }
+          if (ln) out.push(ln);
+        });
+        return out;
+      }
+      function buildCues(announce) {
+        var dur = S.live ? S.liveDur : (S.end - S.start);
+        if (S.autoCues && S.autoRange && Math.abs(S.autoRange.start - S.start) < 0.6 && Math.abs(S.autoRange.end - S.end) < 0.6) {
+          S.cues = S.autoCues.map(function (c) { return { from: c.from, to: c.to, text: c.text }; });
+          renderCues();
+          if (announce) showMsg($("subMsg"), "Subtítulos automáticos activos: " + S.cues.length + " líneas con los tiempos reales de la voz.", "ok");
+          updateOverlay();
+          return;
+        }
+        var lines = splitLines($("transcript").value);
+        S.cues = [];
+        if (lines.length && dur > 0) {
+          var weights = lines.map(function (l) { return Math.max(4, l.length); });
+          var totalW = weights.reduce(function (a, b) { return a + b; }, 0);
+          var acc = 0;
+          lines.forEach(function (l, i) {
+            var from = acc;
+            acc += (weights[i] / totalW) * dur;
+            S.cues.push({ from: from, to: (i === lines.length - 1 ? dur : acc), text: l });
+          });
+        }
+        renderCues();
+        if (announce) {
+          if (S.cues.length) showMsg($("subMsg"), "Subtítulos sincronizados: " + S.cues.length + " líneas cubren el tramo completo, sin huecos.", "ok");
+          else showMsg($("subMsg"), "Escribe o dicta primero lo que se dice en el tramo.", "err");
+        }
+        updateOverlay();
+      }
+      function renderCues() {
+        var box = $("cueList"), items = $("cueItems");
+        items.innerHTML = "";
+        box.classList.toggle("show", S.cues.length > 0);
+        var base = S.live ? 0 : S.start;
+        var autoActive = !!(S.autoCues && S.autoRange && Math.abs(S.autoRange.start - S.start) < 0.6 && Math.abs(S.autoRange.end - S.end) < 0.6);
+        var bar = $("cueEditBar");
+        if (bar) bar.classList.toggle("show", autoActive && S.cues.length > 0);
+        S.cues.forEach(function (c, i) {
+          var row = document.createElement("div");
+          row.className = "cue";
+          var ct = document.createElement("span");
+          ct.className = "ct";
+          ct.textContent = fmt(base + c.from) + " – " + fmt(base + c.to);
+          row.appendChild(ct);
+          if (autoActive) {
+            var inp = document.createElement("input");
+            inp.type = "text";
+            inp.className = "ctx";
+            inp.value = c.text;
+            inp.setAttribute("aria-label", "Texto del subtítulo");
+            inp.addEventListener("input", function () {
+              S.cues[i].text = inp.value;
+              if (S.autoCues && S.autoCues[i]) S.autoCues[i].text = inp.value;
+              updateOverlay();
+            });
+            row.appendChild(inp);
+          } else {
+            var tx = document.createElement("span");
+            tx.textContent = c.text;
+            row.appendChild(tx);
+          }
+          items.appendChild(row);
+        });
+      }
+      $("cueRestoreBtn").addEventListener("click", function () {
+        if (!S.autoCuesOrig) return;
+        S.autoCues = S.autoCuesOrig.map(function (c) { return { from: c.from, to: c.to, text: c.text }; });
+        buildCues(false);
+        showMsg($("subMsg"), "Subtítulos restaurados a los originales generados automáticamente.", "ok");
+      });
+      $("syncBtn").addEventListener("click", function () { buildCues(true); });
+      function zxApplyTranscribe(j, start, end) {
+        S.autoCues = j.cues;
+        S.autoCuesOrig = j.cues.map(function (c) { return { from: c.from, to: c.to, text: c.text }; });
+        S.autoRange = { start: start, end: end };
+        $("transcript").value = j.text || "";
+        S.subsOn = true;
+      }
+      $("autoSubBtn").addEventListener("click", function () {
+        if (!S.jobId) {
+          showMsg($("subMsg"), "La generación automática funciona con los videos cargados por enlace (YouTube, Facebook…). Si subiste un archivo, escribe o dicta el texto y pulsa «Sincronizar subtítulos».", "err");
+          return;
+        }
+        var start = S.live ? 0 : S.start, end = S.live ? S.liveDur : S.end;
+        if (end - start > 300) {
+          showMsg($("subMsg"), "El tramo dura más de 5 minutos. Elige un tramo más corto para generar los subtítulos automáticos.", "err");
+          return;
+        }
+        var btn = $("autoSubBtn");
+        btn.disabled = true;
+        btn.textContent = "⏳ Escuchando el audio…";
+        showMsg($("subMsg"), "Generando los subtítulos desde la voz del video… puede tardar un poco en tramos largos.", "ok");
+        zxApi("/transcribe", { method: "POST", body: { job: S.jobId, start: start, end: end } }, function (err, status, j) {
+          btn.disabled = false;
+          btn.textContent = "✨ Generar subtítulos automáticos";
+          if (err || !j || !j.ok) {
+            showMsg($("subMsg"), (j && j.error) ? j.error : "No se pudieron generar los subtítulos. Inténtalo de nuevo.", "err");
+            return;
+          }
+          if (!j.cues || !j.cues.length) {
+            showMsg($("subMsg"), "No se escuchó voz clara en ese tramo. Prueba con otro momento del video.", "err");
+            return;
+          }
+          zxApplyTranscribe(j, start, end);
+          buildCues(false);
+          showMsg($("subMsg"), "Subtítulos automáticos listos: " + j.cues.length + " líneas con los tiempos reales de la voz, sin huecos.", "ok");
+        });
+      });
+      $("transcript").addEventListener("input", function () { if (S.subsOn) buildCues(false); });
+
+      /* Dictado por voz */
+      var recog = null, dictating = false;
+      $("dictateBtn").addEventListener("click", function () {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showMsg($("subMsg"), "Este navegador no ofrece dictado por voz. Escribe el texto y pulsa «Sincronizar subtítulos».", "err"); return; }
+        if (dictating) { try { recog.stop(); } catch (e) {} return; }
+        recog = new SR();
+        recog.lang = "es-ES";
+        recog.interimResults = false;
+        recog.continuous = true;
+        recog.onresult = function (ev) {
+          var ta = $("transcript");
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) {
+              var txt = ev.results[i][0].transcript.trim();
+              if (txt) ta.value = (ta.value ? ta.value.replace(/\s*$/, "") + "\n" : "") + txt;
+            }
+          }
+          buildCues(false);
+        };
+        recog.onend = function () { dictating = false; $("dictateBtn").textContent = "🎙 Dictar"; };
+        recog.onerror = function () { dictating = false; $("dictateBtn").textContent = "🎙 Dictar"; showMsg($("subMsg"), "El dictado se detuvo. Revisa el permiso del micrófono.", "err"); };
+        try { recog.start(); dictating = true; $("dictateBtn").textContent = "⏹ Detener dictado"; showMsg($("subMsg"), "Escuchando… habla y el texto aparecerá en el cuadro.", "ok"); }
+        catch (e) { showMsg($("subMsg"), "No se pudo iniciar el dictado en este navegador.", "err"); }
+      });
+
+      /* ---- Estilo de subtítulos ---- */
+      function shade(hex, f) {
+        var m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+        if (!m) return hex;
+        var n = parseInt(m[1], 16);
+        var r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+        var g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+        var b = Math.min(255, Math.round((n & 255) * f));
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+      function applyStyleToOverlay() {
+        var st = S.style;
+        overlay.style.fontFamily = st.font;
+        overlay.style.fontWeight = st.weight;
+        overlay.style.fontStyle = st.italic ? "italic" : "normal";
+        overlay.style.color = st.color;
+        overlay.style.fontSize = Math.round(st.size * 0.62) + "px";
+        overlay.className = "sub-overlay pos-" + st.pos;
+        overlay.style.textShadow = "";
+        overlay.style.background = "";
+        overlay.style.padding = "";
+        overlay.style.borderRadius = "";
+        overlay.style.webkitTextFillColor = "";
+        overlay.style.webkitBackgroundClip = "";
+        if (st.effect === "outline") {
+          overlay.style.textShadow = "-2px -2px 0 #101014, 2px -2px 0 #101014, -2px 2px 0 #101014, 2px 2px 0 #101014, 0 3px 6px rgba(0,0,0,.6)";
+        } else if (st.effect === "shadow") {
+          overlay.style.textShadow = "0 3px 10px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9)";
+        } else if (st.effect === "neon") {
+          overlay.style.textShadow = "0 0 6px " + st.color + ", 0 0 14px " + st.color + ", 0 0 26px " + st.color + ", 0 2px 4px rgba(0,0,0,.8)";
+        } else if (st.effect === "tresd") {
+          overlay.style.textShadow = "2px 2px 0 " + shade(st.color, 0.45) + ", 4px 4px 0 rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.6)";
+        } else if (st.effect === "gradient") {
+          overlay.style.background = "linear-gradient(180deg, " + st.color + ", " + shade(st.color, 0.55) + ")";
+          overlay.style.webkitBackgroundClip = "text";
+          overlay.style.backgroundClip = "text";
+          overlay.style.webkitTextFillColor = "transparent";
+          overlay.style.textShadow = "0 2px 8px rgba(0,0,0,.35)";
+        } else if (st.effect === "box" || st.effect === "highlight") {
+          overlay.style.background = st.box;
+          overlay.style.padding = ".18em .45em";
+          overlay.style.borderRadius = "8px";
+          if (st.effect === "highlight") overlay.style.color = "#101014";
+        }
+      }
+      function currentCueText() {
+        if (!S.cues.length) return null;
+        var rel;
+        if (S.live) rel = 0;
+        else rel = player.currentTime - S.start;
+        if (rel < 0) rel = 0;
+        var dur = S.live ? S.liveDur : (S.end - S.start);
+        if (rel > dur) rel = dur - 0.01;
+        for (var i = 0; i < S.cues.length; i++) {
+          if (rel >= S.cues[i].from && rel < S.cues[i].to) return S.cues[i].text;
+        }
+        return S.cues[S.cues.length - 1].text;
+      }
+      function currentCueObj() {
+        if (!S.cues.length) return null;
+        var rel = S.live ? 0 : player.currentTime - S.start;
+        if (rel < 0) rel = 0;
+        var dur = S.live ? S.liveDur : (S.end - S.start);
+        if (rel > dur) rel = dur - 0.01;
+        for (var i = 0; i < S.cues.length; i++) {
+          if (rel >= S.cues[i].from && rel < S.cues[i].to) return { cue: S.cues[i], rel: rel };
+        }
+        return { cue: S.cues[S.cues.length - 1], rel: rel };
+      }
+      function updateOverlay() {
+        if (!S.subsOn) { overlay.textContent = ""; return; }
+        if (S.style.effect === "karaoke") {
+          var co = currentCueObj();
+          if (!co) { overlay.textContent = S.sourceType ? "Así se verán tus subtítulos" : ""; applyStyleToOverlay(); return; }
+          var frac = Math.min(1, Math.max(0, (co.rel - co.cue.from) / Math.max(0.01, co.cue.to - co.cue.from)));
+          var words = co.cue.text.split(/\s+/);
+          var total = words.reduce(function (a, w) { return a + w.length + 1; }, 0);
+          var limit = frac * total, acc = 0;
+          overlay.innerHTML = "";
+          words.forEach(function (w, wi) {
+            var span = document.createElement("span");
+            span.textContent = w;
+            span.style.color = acc < limit ? S.style.color : "rgba(255,255,255,.55)";
+            acc += w.length + 1;
+            overlay.appendChild(span);
+            if (wi < words.length - 1) overlay.appendChild(document.createTextNode(" "));
+          });
+          applyStyleToOverlay();
+          overlay.style.textShadow = "0 2px 6px rgba(0,0,0,.8)";
+          return;
+        }
+        var t = currentCueText();
+        overlay.textContent = t || (S.sourceType ? "Así se verán tus subtítulos" : "");
+        applyStyleToOverlay();
+      }
+      $("subSize").addEventListener("input", function () {
+        S.style.size = parseInt($("subSize").value, 10);
+        $("subSizeVal").textContent = S.style.size;
+        updateOverlay();
+      });
+      document.querySelectorAll("[data-color]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-color]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          S.style.color = b.getAttribute("data-color");
+          $("subColorCustom").value = S.style.color;
+          updateOverlay();
+        });
+      });
+      $("subColorCustom").addEventListener("input", function () {
+        S.style.color = $("subColorCustom").value;
+        document.querySelectorAll("[data-color]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        updateOverlay();
+      });
+      document.querySelectorAll("[data-boxcolor]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-boxcolor]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          S.style.box = b.getAttribute("data-boxcolor");
+          $("subBoxCustom").value = S.style.box;
+          updateOverlay();
+        });
+      });
+      $("subBoxCustom").addEventListener("input", function () {
+        S.style.box = $("subBoxCustom").value;
+        document.querySelectorAll("[data-boxcolor]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        updateOverlay();
+      });
+      $("subFont").addEventListener("change", function () {
+        S.style.font = $("subFont").value;
+        try {
+          var fam = S.style.font.split(",")[0].replace(/['"]/g, "");
+          if (document.fonts && document.fonts.load) {
+            document.fonts.load("700 40px " + fam);
+            document.fonts.load("italic 700 40px " + fam);
+            document.fonts.load("900 40px " + fam);
+          }
+        } catch (e) {}
+        updateOverlay();
+      });
+      document.querySelectorAll("[data-wi]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-wi]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          var v = b.getAttribute("data-wi");
+          S.style.italic = v.indexOf("cursiva") >= 0;
+          S.style.weight = v.indexOf("negrita") >= 0 ? 900 : 700;
+          updateOverlay();
+        });
+      });
+      $("subEffect").addEventListener("change", function () {
+        S.style.effect = $("subEffect").value;
+        $("boxColorField").classList.toggle("hidden", !(S.style.effect === "box" || S.style.effect === "highlight"));
+        updateOverlay();
+      });
+      $("subPos").addEventListener("change", function () { S.style.pos = $("subPos").value; updateOverlay(); });
+      applyStyleToOverlay();
+
+      /* ================= Generación del clip ================= */
+      var genParts = { bar: $("genBar"), pct: $("genPct"), lbl: $("genLbl") };
+      function pickMime() {
+        if (!window.MediaRecorder) return null;
+        var candidates = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+        for (var i = 0; i < candidates.length; i++) {
+          try { if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; } catch (e) {}
+        }
+        return "";
+      }
+      function canvasDims() {
+        var vw = player.videoWidth || 1280, vh = player.videoHeight || 720;
+        if (S.format === "vertical") return { w: 720, h: 1280 };
+        if (S.format === "horizontal") return { w: 1280, h: 720 };
+        var scale = Math.min(1, 1280 / Math.max(vw, vh));
+        return { w: Math.round(vw * scale / 2) * 2, h: Math.round(vh * scale / 2) * 2 };
+      }
+      function drawCover(ctx, w, h) {
+        var vw = player.videoWidth, vh = player.videoHeight;
+        if (!vw || !vh) return;
+        var scale = Math.max(w / vw, h / vh);
+        var dw = vw * scale, dh = vh * scale;
+        ctx.drawImage(player, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+      function wrapText(ctx, text, maxW) {
+        var words = (text || "").split(/\s+/), lines = [], cur = "";
+        words.forEach(function (wd) {
+          var test = cur ? cur + " " + wd : wd;
+          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = wd; }
+          else cur = test;
+        });
+        if (cur) lines.push(cur);
+        return lines.slice(0, 3);
+      }
+      function drawSubtitle(ctx, w, h, relTime) {
+        if (S.genSubsOff || !S.subsOn || !S.cues.length) return;
+        var cue = null;
+        for (var i = 0; i < S.cues.length; i++) {
+          if (relTime >= S.cues[i].from && relTime < S.cues[i].to) { cue = S.cues[i]; break; }
+        }
+        if (!cue) return;
+        var text = cue.text;
+        var st = S.style;
+        var fontPx = Math.round(st.size * (w / 720) * 1.55);
+        ctx.font = (st.italic ? "italic " : "") + st.weight + " " + fontPx + "px " + st.font;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        var lines = wrapText(ctx, text, w * 0.86);
+        var lh = fontPx * 1.28;
+        var blockH = lines.length * lh;
+        var cy;
+        if (st.pos === "bottom") cy = h - h * 0.075 - blockH / 2;
+        else if (st.pos === "top") cy = h * 0.075 + blockH / 2;
+        else cy = h / 2;
+        var maxLineW = 0;
+        lines.forEach(function (ln) { maxLineW = Math.max(maxLineW, ctx.measureText(ln).width); });
+        if (st.effect === "box" || st.effect === "highlight") {
+          var padX = fontPx * 0.45, padY = fontPx * 0.3;
+          ctx.fillStyle = st.box;
+          var bx = w / 2 - maxLineW / 2 - padX, by = cy - blockH / 2 - padY;
+          var bw = maxLineW + padX * 2, bh = blockH + padY * 2;
+          var r = 14;
+          ctx.beginPath();
+          ctx.moveTo(bx + r, by);
+          ctx.arcTo(bx + bw, by, bx + bw, by + bh, r);
+          ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
+          ctx.arcTo(bx, by + bh, bx, by, r);
+          ctx.arcTo(bx, by, bx + bw, by, r);
+          ctx.closePath();
+          ctx.fill();
+        }
+        if (st.effect === "karaoke") {
+          var frac = Math.min(1, Math.max(0, (relTime - cue.from) / Math.max(0.01, cue.to - cue.from)));
+          var allWords = text.split(/\s+/);
+          var totChars = allWords.reduce(function (a, wd) { return a + wd.length + 1; }, 0);
+          var limit = frac * totChars, accChars = 0;
+          var spoken = {};
+          allWords.forEach(function (wd, wi) { spoken[wi] = accChars < limit; accChars += wd.length + 1; });
+          var wIdx = 0;
+          ctx.textAlign = "left";
+          lines.forEach(function (ln, li) {
+            var y = cy - blockH / 2 + lh * (li + 0.5);
+            var lineWords = ln.split(/\s+/);
+            var lineW = ctx.measureText(ln).width;
+            var x = w / 2 - lineW / 2;
+            ctx.save();
+            ctx.shadowColor = "rgba(0,0,0,.85)";
+            ctx.shadowBlur = fontPx * 0.18;
+            ctx.shadowOffsetY = fontPx * 0.06;
+            lineWords.forEach(function (wd, wi2) {
+              ctx.fillStyle = spoken[wIdx] ? st.color : "rgba(255,255,255,.55)";
+              ctx.fillText(wd, x, y);
+              x += ctx.measureText(wd + " ").width;
+              wIdx++;
+            });
+            ctx.restore();
+          });
+          ctx.textAlign = "center";
+          return;
+        }
+        lines.forEach(function (ln, li) {
+          var y = cy - blockH / 2 + lh * (li + 0.5);
+          ctx.save();
+          if (st.effect === "outline") {
+            ctx.lineWidth = Math.max(4, fontPx * 0.16);
+            ctx.strokeStyle = "#101014";
+            ctx.lineJoin = "round";
+            ctx.strokeText(ln, w / 2, y);
+          } else if (st.effect === "shadow") {
+            ctx.shadowColor = "rgba(0,0,0,.9)";
+            ctx.shadowBlur = fontPx * 0.22;
+            ctx.shadowOffsetY = fontPx * 0.08;
+          } else if (st.effect === "neon") {
+            ctx.shadowColor = st.color;
+            ctx.shadowBlur = fontPx * 0.55;
+          } else if (st.effect === "tresd") {
+            ctx.fillStyle = shade(st.color, 0.45);
+            ctx.fillText(ln, w / 2 + fontPx * 0.07, y + fontPx * 0.07);
+            ctx.fillStyle = "rgba(0,0,0,.4)";
+            ctx.fillText(ln, w / 2 + fontPx * 0.14, y + fontPx * 0.14);
+          } else if (st.effect === "gradient") {
+            var grad = ctx.createLinearGradient(0, y - fontPx * 0.6, 0, y + fontPx * 0.6);
+            grad.addColorStop(0, st.color);
+            grad.addColorStop(1, shade(st.color, 0.55));
+            ctx.fillStyle = grad;
+            ctx.shadowColor = "rgba(0,0,0,.5)";
+            ctx.shadowBlur = fontPx * 0.15;
+            ctx.shadowOffsetY = fontPx * 0.05;
+          }
+          if (st.effect !== "gradient") ctx.fillStyle = st.effect === "highlight" ? "#101014" : st.color;
+          ctx.fillText(ln, w / 2, y);
+          if (st.effect === "neon") ctx.fillText(ln, w / 2, y);
+          ctx.restore();
+        });
+      }
+
+      function generateClip() {
+        if (!S.jobId && !S.live && ZX.user && ZX.user.plan_info && !ZX.user.plan_info.unlimited) {
+          zxApi("/usage/clip", { method: "POST", body: {} }, function (err, status, j) {
+            if (err || !j || !j.ok) {
+              showMsg($("genError"), (j && j.error) || "No pudimos verificar tu plan. Inténtalo de nuevo.", "err");
+              if (status === 402) zxPlansShow();
+              return;
+            }
+            if (j.plan) { ZX.user.plan_info = j.plan; zxSave(); $("userChip").textContent = ZX.user.name + " · " + zxPlanText(ZX.user); }
+            generateClipReal();
+          });
+          return;
+        }
+        generateClipReal();
+      }
+      function generateClipReal() {
+        if (S.generating) return;
+        if (!window.MediaRecorder) { showMsg($("genError"), "Este navegador no puede grabar video. Prueba con Chrome, Edge o Safari actualizados.", "err"); return; }
+        if (!S.sourceType || (!S.live && !S.duration)) { showMsg($("genError"), "Primero carga un video en el paso 1.", "err"); return; }
+        showMsg($("genError"), "");
+        if (!S.genSubsOff && S.subsOn && $("transcript").value.trim()) buildCues(false);
+
+        var isLive = S.live;
+        var dur = isLive ? S.liveDur : (S.end - S.start);
+        var startAt = isLive ? player.currentTime : S.start;
+        var dims = canvasDims();
+        var canvas = document.createElement("canvas");
+        canvas.width = dims.w; canvas.height = dims.h;
+        var ctx = canvas.getContext("2d");
+
+        var stream = canvas.captureStream(30);
+        try {
+          var vs = player.captureStream ? player.captureStream() : (player.mozCaptureStream ? player.mozCaptureStream() : null);
+          if (vs) vs.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+        } catch (e) {}
+
+        var mime = pickMime();
+        var rec;
+        try { rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 }) : new MediaRecorder(stream); }
+        catch (e) { showMsg($("genError"), "No se pudo iniciar la grabación en este navegador.", "err"); return; }
+        var chunks = [];
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+
+        S.generating = true;
+        $("generateBtn").disabled = true;
+        $("recordLiveBtn").disabled = true;
+        $("genProgress").classList.add("show");
+        $("genBarWrap").classList.toggle("live", isLive);
+        setProgress(genParts, 0, isLive ? "Grabando el momento en vivo…" : "Generando el clip…");
+        $("resultBox").classList.remove("show");
+
+        var t0 = null, rafId = null, stopped = false;
+        function stopRec() {
+          if (stopped) return;
+          stopped = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          try { player.pause(); } catch (e) {}
+          try { rec.stop(); } catch (e) {}
+        }
+        rec.onstop = function () {
+          S.generating = false;
+          $("generateBtn").disabled = S.live;
+          $("recordLiveBtn").disabled = false;
+          setProgress(genParts, 100, "Clip listo");
+          setTimeout(function () { $("genProgress").classList.remove("show"); }, 900);
+          var type = (mime && mime.split(";")[0]) || "video/webm";
+          var blob = new Blob(chunks, { type: type });
+          var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+          S.genSubsOff = false;
+          finishClip(blob, ext, dur, isLive ? startAt : S.start);
+        };
+        function loop(ts) {
+          if (stopped) return;
+          if (t0 == null) t0 = ts;
+          var elapsed = (ts - t0) / 1000;
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, dims.w, dims.h);
+          drawCover(ctx, dims.w, dims.h);
+          drawSubtitle(ctx, dims.w, dims.h, elapsed);
+          setProgress(genParts, (elapsed / dur) * 100, isLive ? "Grabando el momento en vivo…" : "Generando el clip… " + fmt(elapsed) + " de " + fmt(dur));
+          if (elapsed >= dur || (!isLive && player.currentTime >= S.end)) { stopRec(); return; }
+          rafId = requestAnimationFrame(loop);
+        }
+        function begin() {
+          try { rec.start(250); } catch (e) { showMsg($("genError"), "No se pudo iniciar la grabación.", "err"); S.generating = false; return; }
+          var p = player.play();
+          if (p && p.catch) p.catch(function () {});
+          rafId = requestAnimationFrame(loop);
+        }
+        if (isLive) begin();
+        else {
+          var onSeek = function () { player.removeEventListener("seeked", onSeek); begin(); };
+          player.addEventListener("seeked", onSeek);
+          try { player.currentTime = S.start; } catch (e) { begin(); }
+          setTimeout(function () { if (!S.generating || stopped) return; if (rec.state === "inactive" && !t0) { player.removeEventListener("seeked", onSeek); begin(); } }, 2500);
+        }
+      }
+      $("generateBtn").addEventListener("click", generateClip);
+      $("recordLiveBtn").addEventListener("click", generateClip);
+
+      function finishClip(blob, ext, dur, startAt) {
+        S.clipCount++;
+        var url = URL.createObjectURL(blob);
+        var stamp = new Date();
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        var name = "zeux-clip-" + stamp.getFullYear() + pad(stamp.getMonth() + 1) + pad(stamp.getDate()) + "-" + pad(stamp.getHours()) + pad(stamp.getMinutes()) + pad(stamp.getSeconds()) + "." + ext;
+        var rv = $("resultVideo");
+        rv.src = url;
+        $("resultTitle").textContent = "Clip " + S.clipCount + " listo";
+        $("resultMeta").textContent = "Tramo " + fmt(startAt) + " – " + fmt(startAt + dur) + " · " + (S.format === "vertical" ? "Vertical 9:16" : S.format === "horizontal" ? "Horizontal 16:9" : "Formato original") + " · " + (blob.size / 1048576).toFixed(1) + " MB";
+        var dl = $("resultDownload");
+        dl.href = url; dl.setAttribute("download", name);
+        $("resultOpen").href = url;
+        $("resultBox").classList.add("show");
+
+        $("clipsEmpty").classList.add("hidden");
+        var card = document.createElement("div");
+        card.className = "clip-card" + (S.format === "vertical" ? " vertical" : "");
+        var v = document.createElement("video");
+        v.src = url; v.controls = true; v.playsInline = true;
+        var info = document.createElement("div");
+        info.className = "clip-info";
+        var cn = document.createElement("div");
+        cn.className = "cn"; cn.textContent = name;
+        var cm = document.createElement("div");
+        cm.className = "cm";
+        cm.textContent = fmt(startAt) + " – " + fmt(startAt + dur) + " · " + (blob.size / 1048576).toFixed(1) + " MB";
+        var row = document.createElement("div");
+        row.className = "dl-row";
+        var a = document.createElement("a");
+        a.className = "btn-dl"; a.href = url; a.setAttribute("download", name); a.textContent = "⬇ Descargar";
+        var a2 = document.createElement("a");
+        a2.className = "btn-open"; a2.href = url; a2.target = "_blank"; a2.rel = "noopener"; a2.textContent = "Abrir";
+        row.appendChild(a); row.appendChild(a2);
+        info.appendChild(cn); info.appendChild(cm); info.appendChild(row);
+        card.appendChild(v); card.appendChild(info);
+        var grid = $("clipsGrid");
+        grid.insertBefore(card, grid.firstChild);
+        $("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    })();
+    </script>
+    <script>
+    /* ============ Asistente de ayuda inteligente ============ */
+    (function () {
+      var KB = [
+        { k: ["cuenta", "registr", "crear cuenta", "entrar", "iniciar sesion", "contrasena", "clave", "acceso", "login"], a: "Para entrar necesitas una cuenta aprobada. Pulsa «Crear cuenta», escribe tu correo y una contraseña de al menos 8 caracteres y acepta los Términos de Uso. Tu cuenta queda pendiente hasta que el administrador la apruebe; cuando esté activa, entra con «Entrar»." },
+        { k: ["aprob", "pendiente", "admin", "activar"], a: "Las cuentas nuevas quedan pendientes por seguridad. El administrador las revisa y las aprueba desde su panel (aprobar, cambiar plan, suspender o eliminar). Si tu cuenta sigue pendiente, pide al administrador que la apruebe." },
+        { k: ["demo", "prueba", "invitado"], a: "Las cuentas demo las crea directamente el administrador desde su panel y nacen activas, listas para entrar sin espera." },
+        { k: ["enlace", "link", "url", "pegar", "youtube", "facebook", "cargar video", "subir video"], a: "En el Paso 1 pega el enlace del video (YouTube, Facebook y otras plataformas) y pulsa «Cargar». El servidor lo descarga con su % de avance. También puedes subir un archivo de video desde tu dispositivo." },
+        { k: ["lento", "tarda", "demora", "rapido", "velocidad"], a: "El análisis del enlace tarda unos segundos la primera vez y es casi instantáneo si se repite. La descarga muestra su % real; un video de 20 minutos suele estar listo en poco más de un minuto. Si algo tarda demasiado, espera unos segundos y reintenta: la página reintenta sola ante fallos de conexión." },
+        { k: ["subtitulo automatico", "generar subtitulo", "transcri", "voz a texto", "automaticos"], a: "Con el video cargado por enlace, ve al Paso 3 y pulsa «✨ Generar subtítulos automáticos»: Zeux Clip escucha la voz del tramo elegido y crea los subtítulos con los tiempos reales, sin huecos. Funciona con tramos de hasta 5 minutos; si tu clip es más largo, genera por partes." },
+        { k: ["editar subtitulo", "corregir subtitulo", "cambiar palabra", "corregir texto"], a: "Sí, puedes corregirlos: al generar los subtítulos automáticos aparece la lista de líneas del tramo y basta tocar cualquier línea para editar su texto. Es opcional: los cambios se aplican al momento a la vista previa y al clip final. Si te equivocas, pulsa «Restaurar originales» para volver al texto que generó Zeux Clip." },
+        { k: ["subtitulo", "letra", "texto en pantalla"], a: "En el Paso 3 puedes generar los subtítulos automáticamente desde la voz, escribirlos o dictarlos, y luego personalizarlos: tamaño, color, tipo de letra (incluidas cursivas), estilo (negrita, cursiva), posición y efectos como karaoke, neón, 3D o degradado." },
+        { k: ["karaoke", "ilumina", "palabra"], a: "El efecto Karaoke ilumina cada palabra en tu color justo cuando se pronuncia, como los clips virales. Está en Paso 3 → Efecto → «Karaoke · se ilumina al hablar». Combina perfecto con los subtítulos automáticos." },
+        { k: ["cursiva", "fuente", "tipo de letra", "letra bonita", "negrita", "estilo de letra"], a: "En el Paso 3 tienes 14 tipos de letra (Montserrat, Bebas Neue, Anton, Pacifico, Dancing Script, Caveat y más) y el control «Estilo de letra»: Normal, Negrita, Cursiva o Negrita cursiva. Las cursivas decorativas quedan preciosas con Pacifico o Dancing Script." },
+        { k: ["efecto", "neon", "3d", "degradado", "contorno", "sombra", "resaltado"], a: "Efectos disponibles en el Paso 3: Contorno fuerte, Karaoke, Neón brillante, 3D, Degradado, Sombra suave, Fondo sólido, Resaltado y Sin efecto. La vista previa se actualiza al instante." },
+        { k: ["recort", "tramo", "inicio", "fin", "elegir momento", "rango"], a: "En el Paso 2 elige el momento con los controles de inicio y fin o con la tira de imágenes del video. Puedes escribir los tiempos exactos o usar los botones de ajuste rápido." },
+        { k: ["clip automatic", "momentos", "sugerencia", "destacados"], a: "La pestaña de clips automáticos propone los momentos más prometedores del video para que elijas sin buscar a mano. Funciona también con los videos cargados por enlace: si ya analizaste el enlace y el video está en la vista previa, no hace falta subir ningún archivo. En cada momento sugerido puedes elegir «Con subtítulos» (Zeux Clip genera los subtítulos de ese momento si aún no los tiene) o «Sin subtítulos» antes de crear el clip. No está disponible para transmisiones en vivo." },
+        { k: ["en vivo", "vivo", "directo", "live", "transmision"], a: "Los clips de transmisiones en vivo están en desarrollo y llegan muy pronto. Si la transmisión ya terminó, pega su enlace en «Pegar enlace» y crea el clip como un video normal." },
+        { k: ["generar clip", "crear clip", "exportar", "grabar"], a: "En el Paso 4 pulsa «✂ Generar clip»: el clip se graba en tiempo real con los subtítulos quemados, en vertical u horizontal según el formato elegido. Al terminar aparece en «Mis clips de esta sesión»." },
+        { k: ["descargar clip", "guardar", "bajar", "celular", "telefono"], a: "Cada clip generado tiene su botón «⬇ Descargar»: en el celular se guarda como archivo de video, listo para subir a TikTok, Reels o Shorts. Descárgalos antes de cerrar la página." },
+        { k: ["vertical", "horizontal", "formato", "shorts", "reels", "tiktok", "9:16"], a: "Antes de generar puedes elegir el formato: vertical (9:16) para Shorts, Reels y TikTok, u horizontal para videos normales. El vertical recorta con el sujeto centrado y lleva el título gancho arriba." },
+        { k: ["error", "falla", "no funciona", "no carga", "problema", "servidor no"], a: "Si algo falla: 1) recarga la página, 2) verifica tu conexión, 3) si el mensaje dice que tu sesión venció, entra de nuevo. Si el servidor estaba despertando, espera 20 segundos y reintenta: la página reintenta sola. Si el problema sigue, avisa al administrador." },
+        { k: ["precio", "costo", "plan", "pro", "gratis", "pagar", "paypal", "suscripcion"], a: "El plan Free es una prueba de 7 días con 10 clips. El plan Pro es ilimitado: $9.99 al mes o $100 al año, y se paga con PayPal desde el botón «💎 Planes». Al pagar usa el mismo correo de tu cuenta: en cuanto se confirma el pago, tu cuenta pasa a Pro." },
+        { k: ["duplicada", "otra cuenta", "segunda cuenta", "variante", "bloqueado por"], a: "Cada persona puede tener una sola cuenta: el sistema detecta variantes del mismo correo (puntos y etiquetas en Gmail), correos temporales, y registros repetidos desde el mismo dispositivo o conexión. Si tu registro fue rechazado por duplicado y crees que es un error, habla con el administrador." },
+        { k: ["en vivo", "vivo", "live", "transmision", "directo", "streaming"], a: "Los clips en vivo están en desarrollo y llegarán próximamente para todos los planes." },
+        { k: ["se acabaron", "sin clips", "limite", "cuota", "402"], a: "Si te quedaste sin clips gratuitos o terminó tu prueba de 7 días, pásate a Pro desde «💎 Planes»: es ilimitado, $9.99/mes o $100/año con PayPal." },
+        { k: ["terminos", "derechos de autor", "copyright", "legal", "responsabilidad"], a: "Al registrarte aceptas los Términos de Uso: Zeux Clip es una herramienta para trabajar con tu propio contenido o con material que tengas derecho a usar; cada usuario es responsable de respetar los derechos de autor. Puedes leerlos completos en el enlace «Términos de Uso y Condiciones»." },
+        { k: ["hola", "buenas", "hey"], a: "¡Hola! Soy el asistente de Zeux Clip. Pregúntame cómo cargar un video, generar subtítulos automáticos, usar el efecto karaoke, crear tu clip o descargarlo." }
+      ];
+      var CHIPS = ["¿Cómo genero subtítulos automáticos?", "¿Cómo creo un clip?", "¿Qué es el efecto karaoke?", "¿Cómo descargo mi clip?", "Mi cuenta está pendiente"];
+      var panel = document.getElementById("helpPanel");
+      var body = document.getElementById("helpBody");
+      var chips = document.getElementById("helpChips");
+      var input = document.getElementById("helpInput");
+      var greeted = false;
+      function norm(s) {
+        return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function addMsg(text, who) {
+        var d = document.createElement("div");
+        d.className = "help-msg " + who;
+        d.textContent = text;
+        body.appendChild(d);
+        body.scrollTop = body.scrollHeight;
+      }
+      function answer(q) {
+        var nq = norm(q);
+        var best = null, bestScore = 0;
+        KB.forEach(function (item) {
+          var score = 0;
+          item.k.forEach(function (kw) { if (nq.indexOf(norm(kw)) >= 0) score += kw.length; });
+          if (score > bestScore) { bestScore = score; best = item; }
+        });
+        if (best && bestScore >= 4) return best.a;
+        return "Puedo ayudarte con: crear tu cuenta, cargar un video por enlace, elegir el tramo, generar subtítulos automáticos, efectos como karaoke o neón, tipos de letra y cursivas, generar tu clip en vertical u horizontal y descargarlo. Escríbeme tu duda con tus palabras.";
+      }
+      function ask(q) {
+        if (!q.trim()) return;
+        addMsg(q, "user");
+        setTimeout(function () { addMsg(answer(q), "bot"); }, 250);
+      }
+      CHIPS.forEach(function (c) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = c;
+        b.addEventListener("click", function () { ask(c); });
+        chips.appendChild(b);
+      });
+      document.getElementById("helpFab").addEventListener("click", function () {
+        panel.classList.toggle("open");
+        if (panel.classList.contains("open") && !greeted) {
+          greeted = true;
+          addMsg("¡Hola! Soy el asistente inteligente de Zeux Clip. Pregúntame lo que sea sobre la herramienta o toca un tema rápido de abajo.", "bot");
+        }
+        if (panel.classList.contains("open")) input.focus();
+      });
+      document.getElementById("helpClose").addEventListener("click", function () { panel.classList.remove("open"); });
+      document.getElementById("helpForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        ask(input.value);
+        input.value = "";
+      });
+    })();
+    </script>
+  </body>
+</html>
