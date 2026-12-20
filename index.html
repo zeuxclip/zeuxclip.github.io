@@ -2,6 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    <meta name="zx-page-version" content="2026-12-20-2" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
@@ -1074,30 +1075,55 @@
         return "Free · " + (pi.clips_left != null ? pi.clips_left : 10) + "/10 clips · " + (pi.trial_days_left != null ? pi.trial_days_left : 7) + " días de prueba";
       }
       function zxApi(path, opts, cb, attempt) {
-        // El servidor provisional se releva entre máquinas: durante unos
-        // segundos puede dar 502/503. En vez de un error seco, la página
-        // espera y reintenta sola hasta ~2.5 minutos.
+        // El servidor provisional se releva entre máquinas: el hueco medido
+        // es de ~1 minuto (502 rápidos), pero la ventana de reintento cubre
+        // con margen un relevo malo. OJO: solo 502/503/504 y fallos de red
+        // reintentan; un 401 (credenciales) o 403 (pendiente/suspendida)
+        // llega tal cual al que llama, nunca disfrazado de caída.
         attempt = attempt || 0;
+        var o = opts || {};
+        if (!o._zxT0) o._zxT0 = Date.now();
+        var retryMs = o.retryMs || 150000;
         zxResolve(function () {
-          var o = opts || {};
           var headers = o.headers || {};
           headers["X-Fingerprint"] = zxFp();
           if (ZX.token) headers["Authorization"] = "Bearer " + ZX.token;
           if (o.body) headers["Content-Type"] = "application/json";
           function again(e) {
-            if (attempt < 15) {
-              if (typeof srcProgressTo === "function" && attempt === 0) { try { srcProgressTo(14, "El servidor está despertando, reintentando solo…"); } catch (x) {} }
-              setTimeout(function () { zxApi(path, opts, cb, attempt + 1); }, 10000); return;
+            var elapsed = Date.now() - o._zxT0;
+            if (elapsed < retryMs) {
+              if (o.onWait) { try { o.onWait(elapsed, attempt + 1); } catch (x) {} }
+              else if (typeof srcProgressTo === "function" && attempt === 0) { try { srcProgressTo(14, "El servidor está despertando, reintentando solo…"); } catch (x) {} }
+              setTimeout(function () { zxApi(path, o, cb, attempt + 1); }, 8000); return;
             }
             cb(e || new Error("servidor"), 0, null);
           }
-          fetch(ZX.base() + path, { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined })
+          var ctl = null, timer = null;
+          var init = { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined };
+          // Timeout propio solo cuando el que llama lo pide (acceso): el
+          // proxy puede colgar hasta 180 s, y un fetch colgado no reintenta.
+          // Transcribir no lo pide, porque ese trabajo sí tarda minutos.
+          if (o.timeoutMs && typeof AbortController === "function") {
+            ctl = new AbortController(); init.signal = ctl.signal;
+            timer = setTimeout(function () { try { ctl.abort(); } catch (x) {} }, o.timeoutMs);
+          }
+          fetch(ZX.base() + path, init)
             .then(function (r) {
-              if (r.status === 502 || r.status === 503) { again(); return; }
-              return r.json().then(function (j) { cb(null, r.status, j); });
+              if (timer) clearTimeout(timer);
+              if (r.status === 502 || r.status === 503 || r.status === 504) { again(); return; }
+              return r.text().then(function (t) {
+                var j = null;
+                try { j = JSON.parse(t); } catch (x) {}
+                if (!j) { if (r.status >= 500) { again(); return; } cb(null, r.status, { ok: false, error: "Respuesta inesperada del servidor." }); return; }
+                cb(null, r.status, j);
+              });
             })
-            .catch(again);
+            .catch(function (e) { if (timer) clearTimeout(timer); again(e); });
         });
+      }
+      function zxWaitMsg(elapsed) {
+        var seg = Math.round(elapsed / 1000);
+        zxMsg("El servidor está despertando, reintentando solo… (" + seg + " s) No cierres esta página; entras en cuanto responda.");
       }
       function zxBadge(n) {
         var b = $("adminBadge");
@@ -1143,9 +1169,12 @@
       $("termsModal").addEventListener("click", function (ev) { if (ev.target === $("termsModal")) zxTerms(false); });
       $("loginForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
+        var btn = $("loginForm").querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
         zxMsg("Conectando con el servidor… puede tardar unos segundos la primera vez.");
-        zxApi("/auth/login", { method: "POST", body: { email: $("loginEmail").value, password: $("loginPass").value, fp: zxFp() } }, function (err, status, j) {
-          if (err || !j) { zxMsg("No se pudo conectar con el servidor. Inténtalo de nuevo."); return; }
+        zxApi("/auth/login", { method: "POST", retryMs: 300000, timeoutMs: 20000, onWait: zxWaitMsg, body: { email: $("loginEmail").value, password: $("loginPass").value, fp: zxFp() } }, function (err, status, j) {
+          if (btn) btn.disabled = false;
+          if (err || !j) { zxMsg("El servidor no respondió tras varios minutos de reintentos. No es tu cuenta: inténtalo de nuevo en un rato."); return; }
           if (!j.ok) { zxMsg(j.error || "No se pudo entrar."); return; }
           ZX.token = j.token; zxEnter(j.user);
         });
@@ -1153,9 +1182,12 @@
       $("registerForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
         if (!$("regTerms").checked) { zxMsg("Debes aceptar los Términos de Uso y Condiciones para crear tu cuenta."); return; }
+        var btn = $("registerForm").querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
         zxMsg("Creando tu cuenta…");
-        zxApi("/auth/register", { method: "POST", body: { name: $("regName").value, email: $("regEmail").value, password: $("regPass").value, terms: $("regTerms").checked, fp: zxFp() } }, function (err, status, j) {
-          if (err || !j) { zxMsg("No se pudo conectar con el servidor. Inténtalo de nuevo."); return; }
+        zxApi("/auth/register", { method: "POST", retryMs: 300000, timeoutMs: 30000, onWait: zxWaitMsg, body: { name: $("regName").value, email: $("regEmail").value, password: $("regPass").value, terms: $("regTerms").checked, fp: zxFp() } }, function (err, status, j) {
+          if (btn) btn.disabled = false;
+          if (err || !j) { zxMsg("El servidor no respondió tras varios minutos de reintentos. Inténtalo de nuevo en un rato."); return; }
           if (!j.ok) { zxMsg(j.error || "No se pudo crear la cuenta."); return; }
           if (j.status === "active") { zxTab("login"); zxMsg("Cuenta de administrador creada. Ya puedes entrar con tu correo y contraseña."); }
           else zxMsg("Cuenta creada. Queda pendiente de aprobación del administrador; te avisará cuando puedas entrar.");
@@ -1291,15 +1323,42 @@
       }, 60000);
       /* Sesión guardada: validar y entrar directo */
       if (ZX.token) {
-        zxApi("/auth/me", {}, function (err, status, j) {
-          if (!err && j && j.ok) zxEnter(j.user);
-          else { ZX.token = ""; zxSave(); }
+        zxApi("/auth/me", { retryMs: 300000, timeoutMs: 20000, onWait: zxWaitMsg }, function (err, status, j) {
+          if (!err && j && j.ok) { zxMsg(""); zxEnter(j.user); }
+          else { ZX.token = ""; zxSave(); zxMsg(""); }
         });
       }
       /* Despertar el servidor desde que la página abre (la primera vez tarda) */
       setTimeout(function () {
         try { fetch(ZX.base() + "/health", { cache: "no-store" }).catch(function () {}); } catch (e) {}
       }, 100);
+
+      /* Página vieja en caché o pestaña abierta desde anoche: la página se
+         comprueba a sí misma sin caché y, si en el servidor hay una versión
+         más nueva, se recarga sola. Solo en la pantalla de acceso, para no
+         interrumpir un clip en curso; GitHub Pages cachea 10 minutos, pero
+         una pestaña abierta conserva el código viejo para siempre. */
+      function zxCheckVersion() {
+        if (location.hostname !== "zeuxclip.github.io" || S.unlocked) return;
+        var meta = document.querySelector('meta[name="zx-page-version"]');
+        var mine = meta ? meta.getAttribute("content") : "";
+        if (!mine) return;
+        fetch(location.pathname + "?zxv=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.text() : ""; })
+          .then(function (t) {
+            var m = t.match(/name="zx-page-version" content="([^"]+)"/);
+            if (!m || m[1] === mine || S.unlocked) return;
+            try {
+              if (sessionStorage.getItem("zx_reloaded_for") === m[1]) return;
+              sessionStorage.setItem("zx_reloaded_for", m[1]);
+            } catch (e) {}
+            location.replace(location.pathname + "?v=" + encodeURIComponent(m[1]));
+          })
+          .catch(function () {});
+      }
+      setTimeout(zxCheckVersion, 1500);
+      setInterval(zxCheckVersion, 300000);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) zxCheckVersion(); });
 
       /* ================= Tabs de fuente ================= */
       var tabs = { file: $("tab-file"), link: $("tab-link"), live: $("tab-live") };
