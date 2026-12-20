@@ -1073,19 +1073,30 @@
         if (pi.effective === "pro") return "PRO · ilimitado" + (pi.pro_until ? " hasta el " + new Date(pi.pro_until * 1000).toLocaleDateString("es") : "");
         return "Free · " + (pi.clips_left != null ? pi.clips_left : 10) + "/10 clips · " + (pi.trial_days_left != null ? pi.trial_days_left : 7) + " días de prueba";
       }
-      function zxApi(path, opts, cb, retried) {
+      function zxApi(path, opts, cb, attempt) {
+        // El servidor provisional se releva entre máquinas: durante unos
+        // segundos puede dar 502/503. En vez de un error seco, la página
+        // espera y reintenta sola hasta ~2.5 minutos.
+        attempt = attempt || 0;
         zxResolve(function () {
           var o = opts || {};
           var headers = o.headers || {};
           headers["X-Fingerprint"] = zxFp();
           if (ZX.token) headers["Authorization"] = "Bearer " + ZX.token;
           if (o.body) headers["Content-Type"] = "application/json";
+          function again(e) {
+            if (attempt < 15) {
+              if (typeof srcProgressTo === "function" && attempt === 0) { try { srcProgressTo(14, "El servidor está despertando, reintentando solo…"); } catch (x) {} }
+              setTimeout(function () { zxApi(path, opts, cb, attempt + 1); }, 10000); return;
+            }
+            cb(e || new Error("servidor"), 0, null);
+          }
           fetch(ZX.base() + path, { method: o.method || "GET", headers: headers, body: o.body ? JSON.stringify(o.body) : undefined })
-            .then(function (r) { return r.json().then(function (j) { cb(null, r.status, j); }); })
-            .catch(function (e) {
-              if (!retried) { setTimeout(function () { zxApi(path, opts, cb, true); }, 3000); return; }
-              cb(e, 0, null);
-            });
+            .then(function (r) {
+              if (r.status === 502 || r.status === 503) { again(); return; }
+              return r.json().then(function (j) { cb(null, r.status, j); });
+            })
+            .catch(again);
         });
       }
       function zxBadge(n) {
@@ -1437,11 +1448,26 @@
         return /(youtube\.com|youtu\.be|facebook\.com|fb\.watch)/i.test(url);
       }
       var ZEUX_BACKEND = "https://zeux-clip-backend.onrender.com";
+
+      function zxFetchRetry(url, opts, attempt) {
+        attempt = attempt || 0;
+        return fetch(url, opts).then(function (r) {
+          if ((r.status === 502 || r.status === 503) && attempt < 15) {
+            srcProgressTo(14, "El servidor está despertando, reintentando solo…");
+            return new Promise(function (res) { setTimeout(res, 10000); }).then(function () { return zxFetchRetry(url, opts, attempt + 1); });
+          }
+          return r;
+        }, function (e) {
+          if (attempt >= 15) throw e;
+          srcProgressTo(14, "El servidor está despertando, reintentando solo…");
+          return new Promise(function (res) { setTimeout(res, 10000); }).then(function () { return zxFetchRetry(url, opts, attempt + 1); });
+        });
+      }
       function loadViaBackend(url) { loadViaBackendNow(url); }
       function loadViaBackendNow(url) {
         srcProgressStart("Conectando con el servidor de Zeux Clip…");
         srcProgressTo(12, "Conectando con el servidor de Zeux Clip…");
-        fetch(ZEUX_BACKEND + "/info?url=" + encodeURIComponent(url), { headers: ZX.token ? { "Authorization": "Bearer " + ZX.token } : {} })
+        zxFetchRetry(ZEUX_BACKEND + "/info?url=" + encodeURIComponent(url), { headers: ZX.token ? { "Authorization": "Bearer " + ZX.token } : {} })
           .then(function (r) { return r.json(); })
           .then(function (info) {
             if (info && !info.ok && info.error && info.error.indexOf("Inicia sesión") === 0) {
